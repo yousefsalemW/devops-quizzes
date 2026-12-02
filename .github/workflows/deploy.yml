@@ -1,0 +1,35 @@
+name: Build & deploy
+on:
+  push: { branches: [main] }
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_FB_API_KEY: ${{ vars.VITE_FB_API_KEY }}
+          VITE_FB_AUTH_DOMAIN: ${{ vars.VITE_FB_AUTH_DOMAIN }}
+          VITE_FB_PROJECT_ID: ${{ vars.VITE_FB_PROJECT_ID }}
+          VITE_FB_APP_ID: ${{ vars.VITE_FB_APP_ID }}
+          VITE_RECAPTCHA_KEY: ${{ vars.VITE_RECAPTCHA_KEY }}
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: dist }
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: dist }
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ vars.VITE_FB_PROJECT_ID }}
+          channelId: live

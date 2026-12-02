@@ -1,0 +1,22 @@
+import mindset from './mindset.mjs';
+import whydevops from './whydevops.mjs';
+// Add a new video: import it and append it here. Pages, nav, quiz and stats pick it up automatically.
+export const VIDEOS = [mindset, whydevops];
+export const byId = Object.fromEntries(VIDEOS.map(v => [v.id, v]));
+export const SITE = {
+  name: 'Yousef A Salem',
+  url: 'https://yousef-salem.web.app',
+  socials: {
+    work: [
+      ['youtube', '@yousef-salem', 'https://www.youtube.com/@yousef-salem'],
+      ['linkedin', 'Yousef Salem', 'https://www.linkedin.com/in/yousef-salem-1a5757401'],
+      ['github', '@yousefsalemW', 'https://github.com/yousefsalemW'],
+    ],
+    social: [
+      ['instagram', '@yousef_salem777', 'https://www.instagram.com/yousef_salem777'],
+      ['tiktok', '@yousef_salem777', 'https://www.tiktok.com/@yousef_salem777'],
+      ['x', '@Yousef_Salem777', 'https://x.com/Yousef_Salem777'],
+      ['facebook', 'Yousef Salem', 'https://www.facebook.com/'],
+    ],
+  },
+};

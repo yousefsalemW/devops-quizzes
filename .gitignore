@@ -1,0 +1,10 @@
+node_modules
+dist
+.env
+.firebase
+/index.html
+/404.html
+/play/index.html
+/stats/index.html
+/mindset/index.html
+/why-devops/index.html
