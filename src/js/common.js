@@ -13,7 +13,7 @@ export const tr = o => (o && typeof o === 'object' && 'en' in o ? o[lang()] : o)
 
 function setTheme(t) {
   root.dataset.theme = t;
-  try { localStorage.setItem('theme', t); } catch { }
+  try { sessionStorage.setItem('theme', t); localStorage.removeItem('theme'); } catch { }
   document.dispatchEvent(new CustomEvent('themechange', { detail: t }));
 }
 function setLang(l) {

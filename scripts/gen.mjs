@@ -29,7 +29,7 @@ const ICON = {
 
 function head({ title, desc, path, image = '/img/og_home.jpg', entry }) {
   return `<!doctype html>
-<html lang="en" dir="ltr" data-theme="light">
+<html lang="en" dir="ltr" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -41,11 +41,11 @@ function head({ title, desc, path, image = '/img/og_home.jpg', entry }) {
 <meta property="og:url" content="${SITE.url}${path}"><meta property="og:image" content="${SITE.url}${image}">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#F6F0E6" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15100C" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#15100C">
 <link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<script>(function(){try{var s=localStorage,d=document.documentElement,u=new URLSearchParams(location.search);if(u.get('theme'))s.setItem('theme',u.get('theme'));if(u.get('lang'))s.setItem('lang',u.get('lang'));if(u.has('nointro')){s.setItem('introSeen','true');sessionStorage.setItem('introShown','1')}t=s.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),l=s.getItem('lang')||'en';d.dataset.theme=t;d.lang=l;d.dir=l==='ar'?'rtl':'ltr'}catch(e){}})()</script>
+<script>(function(){try{var s=localStorage,d=document.documentElement,u=new URLSearchParams(location.search);var ss=sessionStorage;if(u.get('theme'))ss.setItem('theme',u.get('theme'));if(u.get('lang'))s.setItem('lang',u.get('lang'));if(u.has('nointro')){s.setItem('introSeen','true');sessionStorage.setItem('introShown','1')}t=ss.getItem('theme')==='light'?'light':'dark',l=s.getItem('lang')||'en';d.dataset.theme=t;d.lang=l;d.dir=l==='ar'?'rtl':'ltr'}catch(e){}})()</script>
 <link rel="stylesheet" href="/src/css/site.css">
 <script type="module" src="/src/js/app.js"></script>
 </head>
