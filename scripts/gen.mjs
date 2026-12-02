@@ -42,7 +42,7 @@ function head({ title, desc, path, image = '/img/og_home.jpg', entry }) {
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F6F0E6" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15100C" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="/img/avatar.webp">
+<link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function(){try{var s=localStorage,d=document.documentElement,u=new URLSearchParams(location.search);if(u.get('theme'))s.setItem('theme',u.get('theme'));if(u.get('lang'))s.setItem('lang',u.get('lang'));if(u.has('nointro')){s.setItem('introSeen','true');sessionStorage.setItem('introShown','1')}t=s.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),l=s.getItem('lang')||'en';d.dataset.theme=t;d.lang=l;d.dir=l==='ar'?'rtl':'ltr'}catch(e){}})()</script>
@@ -78,7 +78,7 @@ function out(rel, html) { const p = join(ROOT, rel); mkdirSync(dirname(p), { rec
 
 /* ---------------- HOME ---------------- */
 const sp = (list, sm) => list.map(([k, h, url], i) => `<a class="sp${sm ? ' sm' : ''}" style="--i:${i + (sm ? 3 : 0)}" href="${url}" target="_blank" rel="noopener" data-soc="${k}"><img src="/soc/${k}.webp" alt="" width="30" height="30">${h}<span class="go mono">open ↗</span></a>`).join('');
-out('index.html', head({ title: `${SITE.name} — learn DevOps by playing`, desc: 'A small game built from my YouTube videos: drag your app through the DevOps lifecycle, then test what you remember.', path: '/', entry: 'home' }) + nav('home') + `
+out('index.html', head({ title: `${SITE.name} — learn DevOps by playing`, desc: 'Drag your app through the DevOps lifecycle, then test yourself with interactive quizzes on each video — by Yousef A Salem.', path: '/', entry: 'home' }) + nav('home') + `
 <div class="intro" id="intro" hidden>
  <div class="introrow"><img id="introImg" class="introimg" alt="" width="330" height="800"><div class="luck" id="luck" lang="ar" dir="rtl">بالتوفيق</div></div>
  <button class="btn ghost skip" id="skip">${L({ en: 'Skip', ar: 'تخطّي' })}</button>
@@ -180,3 +180,6 @@ ${foot}
 out('404.html', head({ title: `Not found — ${SITE.name}`, desc: 'Page not found', path: '/404', entry: 'common' }) + nav('') + `
 <main class="wrap" style="text-align:center;padding-top:120px"><div class="tag">404</div><h1 class="vh1">${L({ en: 'Lost in <em>production</em>', ar: 'تايه في <em>الـ production</em>' })}</h1><p class="lead" style="margin:16px auto 30px">${L({ en: 'This page doesn’t exist.', ar: 'الصفحة دي مش موجودة.' })}</p><a class="btn" href="/">${L(T.home)}</a></main>
 ${foot}</body></html>`);
+
+/* ---------------- sitemap ---------------- */
+writeFileSync(join(ROOT, 'public', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', ...VIDEOS.map(v => v.path), '/stats/'].map(u => `  <url><loc>${SITE.url}${u}</loc></url>`).join('\n')}\n</urlset>\n`);

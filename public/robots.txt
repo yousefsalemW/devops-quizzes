@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://yousef-salem.web.app/sitemap.xml

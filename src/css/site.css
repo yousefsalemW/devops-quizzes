@@ -470,3 +470,4 @@ html[dir=rtl] .conn.sol .node:nth-child(odd)::before{content:'←'}
 .luck.in{animation:luckDrop .75s cubic-bezier(.3,1.5,.5,1) forwards}
 @keyframes luckDrop{0%{opacity:0;transform:translateY(-70px) scale(.9)}60%{opacity:1;transform:translateY(6px) scale(1.04,.94)}100%{opacity:1;transform:none}}
 @media (max-width:700px){.introrow{flex-direction:column-reverse;gap:0}.introimg{height:min(62vh,600px)}}
+.foot a,.ptop .back,.ytlink{display:inline-flex;align-items:center;min-height:40px;padding:4px 2px}

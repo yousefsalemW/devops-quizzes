@@ -154,7 +154,7 @@ function solution(q, body) {
 
 function watch(t) {
   const id = video.youtube.split('/').pop().split('?')[0]; sfx.open();
-  const m = el(`<div class="vmodal" role="dialog" aria-modal="true"><div class="box"><button class="close">✕ ${B({ en: 'Close', ar: 'اقفل' })}</button><iframe src="https://www.youtube.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1&start=${t}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="YouTube video"></iframe></div></div>`);
+  const m = el(`<div class="vmodal" role="dialog" aria-modal="true"><div class="box"><button class="close">✕ ${B({ en: 'Close', ar: 'اقفل' })}</button><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1&start=${t}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="YouTube video"></iframe></div></div>`);
   const close = () => { m.remove(); removeEventListener('keydown', esc); }; const esc = e => { if (e.key === 'Escape') close(); };
   m.addEventListener('click', e => { if (e.target === m || e.target.closest('.close')) close(); }); addEventListener('keydown', esc);
   document.body.appendChild(m);

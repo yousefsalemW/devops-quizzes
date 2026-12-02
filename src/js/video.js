@@ -14,7 +14,7 @@ if (v) {
 const player = document.getElementById('player');
 function play(start = 0) {
   const id = player.dataset.yt; const box = player.querySelector('.in');
-  box.innerHTML = `<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1&start=${start}" title="YouTube video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1&start=${start}" title="YouTube video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
   player.classList.add('on'); player.removeAttribute('href');
 }
 player?.addEventListener('click', e => { if (player.classList.contains('on')) return; e.preventDefault(); sfx.open(); play(0); });
