@@ -8,3 +8,4 @@ dist
 /stats/index.html
 /mindset/index.html
 /why-devops/index.html
+.env.local

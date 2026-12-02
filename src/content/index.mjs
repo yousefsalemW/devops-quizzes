@@ -5,7 +5,7 @@ export const VIDEOS = [mindset, whydevops];
 export const byId = Object.fromEntries(VIDEOS.map(v => [v.id, v]));
 export const SITE = {
   name: 'Yousef A Salem',
-  url: 'https://yousef-salem.web.app',
+  url: 'https://yousefsalem-devops.web.app',
   socials: {
     work: [
       ['youtube', '@yousef-salem', 'https://www.youtube.com/@yousef-salem'],
