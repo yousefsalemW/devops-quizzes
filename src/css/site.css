@@ -164,7 +164,7 @@ html[dir=rtl] .sp{transform-origin:0 50%}
 
 /* ============ Intro ============ */
 .intro{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;transition:opacity .6s,visibility .6s}
-.intro video{height:min(86vh,820px);width:auto;max-width:92vw;object-fit:contain}
+
 .intro .skip{position:absolute;bottom:28px;inset-inline-end:28px}
 .intro.done{opacity:0;visibility:hidden}
 
@@ -464,10 +464,9 @@ html[dir=rtl] .conn.sol .node:nth-child(odd)::before{content:'←'}
 
 @font-face{font-family:CairoX;src:url(/fonts/CairoAr800.woff2) format('woff2');font-weight:800;font-display:swap}
 .introrow{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,48px);flex-wrap:wrap}
-.intro video{display:block}
+.introimg{display:block;height:min(82vh,800px);width:auto;opacity:0}.intro.playing .introimg{opacity:1}
 .luck{font-family:CairoX,Plex,sans-serif;font-weight:800;font-size:clamp(64px,10vw,140px);line-height:1.25;color:#F5CD49;opacity:0;transform:translateY(-60px) scale(.9);
  text-shadow:0 2px 0 #B8860B,0 4px 0 #8C6A12,0 6px 0 #6B500D,0 8px 0 #4E3A0A,0 14px 22px rgba(60,35,10,.35),0 0 34px rgba(245,205,73,.45)}
 .luck.in{animation:luckDrop .75s cubic-bezier(.3,1.5,.5,1) forwards}
 @keyframes luckDrop{0%{opacity:0;transform:translateY(-70px) scale(.9)}60%{opacity:1;transform:translateY(6px) scale(1.04,.94)}100%{opacity:1;transform:none}}
-@media (max-width:700px){.introrow{flex-direction:column-reverse;gap:0}.intro video{height:min(62vh,600px)}}
-[data-theme=light] .intro video{mix-blend-mode:multiply}
+@media (max-width:700px){.introrow{flex-direction:column-reverse;gap:0}.introimg{height:min(62vh,600px)}}

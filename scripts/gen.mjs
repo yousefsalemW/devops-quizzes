@@ -80,7 +80,7 @@ function out(rel, html) { const p = join(ROOT, rel); mkdirSync(dirname(p), { rec
 const sp = (list, sm) => list.map(([k, h, url], i) => `<a class="sp${sm ? ' sm' : ''}" style="--i:${i + (sm ? 3 : 0)}" href="${url}" target="_blank" rel="noopener" data-soc="${k}"><img src="/soc/${k}.webp" alt="" width="30" height="30">${h}<span class="go mono">open ↗</span></a>`).join('');
 out('index.html', head({ title: `${SITE.name} — learn DevOps by playing`, desc: 'A small game built from my YouTube videos: drag your app through the DevOps lifecycle, then test what you remember.', path: '/', entry: 'home' }) + nav('home') + `
 <div class="intro" id="intro" hidden>
- <div class="introrow"><video id="introVid" muted playsinline preload="auto"></video><div class="luck" id="luck" lang="ar" dir="rtl">بالتوفيق</div></div>
+ <div class="introrow"><img id="introImg" class="introimg" alt="" width="330" height="800"><div class="luck" id="luck" lang="ar" dir="rtl">بالتوفيق</div></div>
  <button class="btn ghost skip" id="skip">${L({ en: 'Skip', ar: 'تخطّي' })}</button>
 </div>
 <main class="hero">

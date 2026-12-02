@@ -18,15 +18,18 @@ pills.forEach((p, i) => {
   p.addEventListener('click', () => sfx.open());
 });
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !new URLSearchParams(location.search).has('nointro')) {
-  const v = document.getElementById('introVid');
-  v.src = `/media/intro_${document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'}.mp4`;
+  const v = document.getElementById('introImg');   // transparent animated WebP: no box behind the character, plays once
   intro.hidden = false;
   let ended = false;
   const end = () => { if (ended) return; ended = true; intro.classList.add('done'); store.set('introSeen', true); setTimeout(() => { intro.remove(); revealSocials(true); }, 350); };
   const go = () => {
-    intro.classList.add('playing'); setTimeout(() => document.getElementById('luck')?.classList.add('in'), 380);
-    sfx.whenRunning(() => { sfx.whoosh(); setTimeout(() => sfx.hello(), 250); }, 900);
-    v.addEventListener('ended', end); v.play().catch(end); setTimeout(end, 3500);
+    v.onload = () => {
+      intro.classList.add('playing'); setTimeout(() => document.getElementById('luck')?.classList.add('in'), 380);
+      sfx.whenRunning(() => { sfx.whoosh(); setTimeout(() => sfx.hello(), 250); }, 900);
+      setTimeout(end, 2600);
+    };
+    v.onerror = end; setTimeout(end, 6000);
+    v.src = `/media/intro.webp?${Date.now()}`;      // fresh URL so the animation restarts every visit
   };
   document.getElementById('skip').addEventListener('click', end);
   go(); // sound joins in if the browser already allows it (it does after the visitor's first click on the site)
