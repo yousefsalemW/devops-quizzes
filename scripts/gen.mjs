@@ -45,7 +45,7 @@ function head({ title, desc, path, image = '/img/og_home.jpg', entry }) {
 <link rel="icon" href="/img/avatar.webp">
 <link rel="preload" href="/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<script>(function(){try{var s=localStorage,d=document.documentElement,u=new URLSearchParams(location.search);if(u.get('theme'))s.setItem('theme',u.get('theme'));if(u.get('lang'))s.setItem('lang',u.get('lang'));if(u.has('nointro'))s.setItem('introSeen','true');t=s.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),l=s.getItem('lang')||'en';d.dataset.theme=t;d.lang=l;d.dir=l==='ar'?'rtl':'ltr'}catch(e){}})()</script>
+<script>(function(){try{var s=localStorage,d=document.documentElement,u=new URLSearchParams(location.search);if(u.get('theme'))s.setItem('theme',u.get('theme'));if(u.get('lang'))s.setItem('lang',u.get('lang'));if(u.has('nointro')){s.setItem('introSeen','true');sessionStorage.setItem('introShown','1')}t=s.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),l=s.getItem('lang')||'en';d.dataset.theme=t;d.lang=l;d.dir=l==='ar'?'rtl':'ltr'}catch(e){}})()</script>
 <link rel="stylesheet" href="/src/css/site.css">
 <script type="module" src="/src/js/${entry}.js"></script>
 </head>

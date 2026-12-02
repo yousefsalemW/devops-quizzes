@@ -1,6 +1,7 @@
 import { tr, lang, progress, store, sfx } from './common.js';
 import { stats } from './db.js';
 import { byId, SITE } from '../content/index.mjs';
+import MAPS from '../content/maps.json';
 
 stats.visit();
 const app = document.getElementById('app');
@@ -11,7 +12,10 @@ const T = {
   levels: { en: 'Levels', ar: 'المستويات' },
   pick: { en: 'Every level is open — start anywhere.', ar: 'كل المستويات مفتوحة — ابدأ من أي حتة.' },
   q: { en: 'Question', ar: 'سؤال' },
-  next: { en: 'Next', ar: 'اللي بعده' }, check: { en: 'Check', ar: 'اتأكد' }, finish: { en: 'See result', ar: 'شوف النتيجة' },
+  next: { en: 'Next', ar: 'اللي بعده' }, backQ: { en: 'Back', ar: 'رجوع' }, skip: { en: 'Skip', ar: 'تخطّي' },
+  skipped: { en: 'Skipped — here’s the answer.', ar: 'اتخطّيته — دي الإجابة.' }, wasRight: { en: 'You got this one right.', ar: 'جاوبت دي صح.' }, wasWrong: { en: 'Here’s the right answer.', ar: 'دي الإجابة الصح.' },
+  shown: { en: 'No problem — here’s the right order.', ar: 'ولا يهمك — ده الترتيب الصح.' },
+  dunno: { en: 'I don’t know — show me', ar: 'مش عارف — وريني' }, check: { en: 'Check', ar: 'اتأكد' }, finish: { en: 'See result', ar: 'شوف النتيجة' },
   right: { en: ['Nice one!', 'Exactly.', 'Spot on!', 'You got it.'], ar: ['حلو جدًا!', 'بالظبط.', 'مظبوط!', 'جبتها.'] },
   wrong: { en: ['Not quite.', 'Almost!', 'Close one.'], ar: ['مش بالظبط.', 'قربت!', 'كانت قريبة.'] },
   review: { en: 'Review this part', ar: 'راجع الجزء ده' },
@@ -36,55 +40,43 @@ const B = o => `<span data-l="en">${o.en}</span><span data-l="ar">${o.ar}</span>
 const ts = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const ytAt = s => video.youtube.includes('@') ? video.youtube : `${video.youtube}${video.youtube.includes('?') ? '&' : '?'}t=${s}`;
 
-/* ---------------- level map: a winding road, every level open ---------------- */
+/* ---------------- level map: a 3D board game map, every level open ---------------- */
 function renderMap() {
   document.title = `${tr(video.nav)} quiz — ${SITE.name}`;
   const doneN = video.levels.filter(l => progress.get(l.id)).length;
   const next = video.levels.findIndex(l => !progress.get(l.id));
   app.innerHTML = `
    <div class="ptop"><a class="back" href="${video.path}">← ${B(T.back)}</a></div>
-   <div class="tag" style="margin-top:26px">${B(video.tag)}</div>
-   <h1 class="vh1">${B(video.title)}</h1>
-   <p class="lead">${B(T.pick)} <span class="mono" style="font-size:14px">· ${doneN}/${video.levels.length}</span></p>
-   <div class="road" id="road"><svg id="roadSvg"></svg>
+   <div class="maphead"><div><div class="tag">${B(video.tag)}</div><h1 class="vh1">${B(video.title)}</h1></div>
+    <div class="mapmeta"><b class="mono">${doneN}/${video.levels.length}</b><span>${B(T.pick)}</span></div></div>
+   <div class="map3d" id="map"><img class="mapimg" id="mapImg" alt="" draggable="false">
     ${video.levels.map((l, i) => { const p = progress.get(l.id); const st = p ? p.stars : 0;
-      return `<a class="lvn${p ? ' done' : ''}${i === next ? ' next' : ''}" href="?v=${video.id}&l=${l.id}" data-i="${i}"><span class="dot">${i + 1}</span><span class="nm">${B(l.title)}</span><span class="st">${'<b>★</b>'.repeat(st)}${'★'.repeat(3 - st)}</span></a>`; }).join('')}
+      return `<a class="pin${p ? ' done' : ''}${i === next ? ' next' : ''}" href="?v=${video.id}&l=${l.id}" data-i="${i}" aria-label="Level ${i + 1}"><span class="coin">${i + 1}</span><span class="lab"><span class="nm">${B(l.title)}</span><span class="st">${'<b>★</b>'.repeat(st)}${'★'.repeat(3 - st)}</span></span></a>`; }).join('')}
     ${next >= 0 ? '<img class="nova" id="nova" src="/img/robot_hello.webp" alt="" width="312" height="482">' : ''}
    </div>`;
-  layoutRoad();
-  app.querySelectorAll('.lvn').forEach(n => n.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') sfx.hoverPitch(+n.dataset.i); }));
+  layoutMap();
+  app.querySelectorAll('.pin').forEach(n => n.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') sfx.hoverPitch(+n.dataset.i); }));
 }
-function layoutRoad() {
-  const road = document.getElementById('road'); if (!road) return;
-  const nodes = [...road.querySelectorAll('.lvn')], n = nodes.length, W = road.clientWidth;
-  const pts = [];
-  if (W >= 760) {
-    const pad = 80, H = 440, mid = H / 2 - 10, amp = n > 6 ? 95 : 70;
-    road.style.height = H + 'px';
-    nodes.forEach((_, i) => pts.push([n === 1 ? W / 2 : pad + i * (W - 2 * pad) / (n - 1), mid + (i % 2 ? amp : -amp) * (i % 4 < 2 ? 1 : 0.75)]));
-  } else {
-    const step = 150; road.style.height = (90 + (n - 1) * step + 110) + 'px';
-    nodes.forEach((_, i) => pts.push([W * (i % 2 ? 0.7 : 0.3), 80 + i * step]));
-  }
-  if (document.dir === 'rtl' && W >= 760) pts.forEach(p => p[0] = W - p[0]);
-  nodes.forEach((el, i) => { el.style.left = pts[i][0] + 'px'; el.style.top = pts[i][1] + 'px'; el.style.transform = 'translate(-50%,-37px)'; });
-  // smooth road through the dots
-  let d = `M${pts[0][0]},${pts[0][1]}`;
-  for (let i = 0; i < pts.length - 1; i++) {
-    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
-    d += ` C${p1[0] + (p2[0] - p0[0]) / 6},${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6},${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]},${p2[1]}`;
-  }
-  document.getElementById('roadSvg').innerHTML = `<path d="${d}" fill="none" stroke="var(--line)" stroke-width="22" stroke-linecap="round"/><path d="${d}" fill="none" stroke="var(--gold-fill)" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 14" opacity=".9"/>`;
-  const nova = document.getElementById('nova'); const ni = nodes.findIndex(x => x.classList.contains('next'));
-  if (nova && ni >= 0) { nova.style.left = (pts[ni][0] + 44) + 'px'; nova.style.top = (pts[ni][1] - 18) + 'px'; }
+let lastO = '';
+function layoutMap() {
+  const map = document.getElementById('map'); if (!map) return;
+  const o = map.clientWidth >= 720 ? 'l' : 'p', th = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+  const img = document.getElementById('mapImg'), src = `/img/map_${video.id}_${o}_${th}.webp`;
+  if (img.getAttribute('src') !== src) img.src = src;
+  map.className = 'map3d o-' + o;
+  const pts = MAPS[`${video.id}_${o}`] || [];
+  map.querySelectorAll('.pin').forEach((el, i) => { const p = pts[i]; if (!p) return; el.style.left = p[0] + '%'; el.style.top = p[1] + '%'; });
+  const nova = document.getElementById('nova'), ni = [...map.querySelectorAll('.pin')].findIndex(x => x.classList.contains('next'));
+  if (nova && pts[ni]) { nova.style.left = `calc(${pts[ni][0]}% + ${o === 'l' ? 52 : 44}px)`; nova.style.top = `calc(${pts[ni][1]}% - 8px)`; }
 }
-addEventListener('resize', () => layoutRoad());
+addEventListener('resize', () => layoutMap());
+document.addEventListener('themechange', () => layoutMap());
 
 /* ---------------- game ---------------- */
 let G;
 function startLevel(level) {
   const pool = level.pool.map((q, i) => ({ ...q, qid: `${level.id}-${i}` }));
-  G = { level, qs: shuffle(pool).slice(0, Math.min(level.ask, pool.length)), i: 0, correct: 0, mistakes: 0, combo: 0, xp: 0, t0: performance.now() };
+  G = { level, rec: [], qs: shuffle(pool).slice(0, Math.min(level.ask, pool.length)), i: 0, correct: 0, mistakes: 0, combo: 0, xp: 0, t0: performance.now() };
   stats.levelStart(level.id);
   document.title = `${tr(level.title)} — ${tr(video.nav)} quiz`;
   app.innerHTML = `
@@ -106,31 +98,55 @@ function hud() {
 }
 function ask() {
   hud();
-  const q = G.qs[G.i]; const card = document.getElementById('card');
+  const q = G.qs[G.i], rec = G.rec[G.i], card = document.getElementById('card');
   const noTitle = q.type === 'fill' || q.type === 'tf';
-  const hint = T.hint[q.type] ? `<p style="color:var(--muted);font-size:15px;margin:${noTitle ? '10px' : '-10px'} 0 18px">${B(T.hint[q.type])}</p>` : '';
+  const hint = !rec && T.hint[q.type] ? `<p style="color:var(--muted);font-size:15px;margin:${noTitle ? '10px' : '-10px'} 0 18px">${B(T.hint[q.type])}</p>` : '';
+  const last = G.i + 1 >= G.qs.length;
   card.innerHTML = `<div class="qtype mono">${B(T.q)} ${G.i + 1}/${G.qs.length} · ${B(T.types[q.type])}</div>
-    ${q.type === 'fill' || q.type === 'tf' ? '' : `<h2 class="qtext">${B(q.q)}</h2>`}${hint}<div id="body"></div>
+    ${noTitle && !rec ? '' : `<h2 class="qtext">${B(q.q)}</h2>`}${hint}<div id="body"></div>
     <div class="fb" id="fb"><span class="msg" id="fbm"></span><a id="rev" target="_blank" rel="noopener"></a></div>
-    <button class="btn next" id="next">${B(G.i + 1 < G.qs.length ? T.next : T.finish)} <span class="arr">→</span></button>`;
+    <div class="qnav"><button class="btn ghost" id="back" ${G.i === 0 ? 'disabled' : ''}><span class="arr">←</span> ${B(T.backQ)}</button>
+     <button class="btn${rec ? '' : ' ghost'}" id="next">${B(rec ? (last ? T.finish : T.next) : T.skip)} <span class="arr">→</span></button></div>`;
+  document.getElementById('back').onclick = () => { if (G.i > 0) { G.i--; ask(); } };
+  document.getElementById('next').onclick = () => {
+    if (!G.rec[G.i]) { G.rec[G.i] = { ok: false, skipped: true }; stats.answer(q.qid, false); G.combo = 0; G.mistakes++; }
+    G.i++; G.i < G.qs.length ? ask() : result();
+  };
+  const body = document.getElementById('body');
+  if (rec) { solution(q, body); feedback(q, rec.ok, rec.skipped); bot('hello', B(rec.skipped ? T.skipped : rec.ok ? T.wasRight : T.wasWrong)); return; }
   bot('think', B(T.think));
-  q._miss = 0;
-  const done = ok => finishQ(q, ok);
-  ({ choice, tf, connect, sort, order, fill })[q.type](q, document.getElementById('body'), done, () => { q._miss++; sfx.wrong(); bot('sad', B({ en: pick(T.wrong.en), ar: pick(T.wrong.ar) })); });
-  document.getElementById('next').onclick = () => { G.i++; G.i < G.qs.length ? ask() : result(); };
+  q._miss = 0; q._dunno = false;
+  ({ choice, tf, connect, sort, order, fill })[q.type](q, body, ok => finishQ(q, ok), () => { q._miss++; sfx.wrong(); bot('sad', B({ en: pick(T.wrong.en), ar: pick(T.wrong.ar) })); });
 }
-function finishQ(q, ok) {
-  ok = ok && q._miss === 0;
-  stats.answer(q.qid, ok);
-  if (ok) { G.correct++; G.combo++; G.xp += 100 + (G.combo > 1 ? 25 * (G.combo - 1) : 0); sfx.correct(); if (G.combo > 1) setTimeout(() => sfx.combo(G.combo), 380); } else { G.combo = 0; G.mistakes += Math.max(1, q._miss); sfx.wrong(); }
+function feedback(q, ok, skipped) {
   const fb = document.getElementById('fb'); fb.className = 'fb show ' + (ok ? 'fb-ok' : 'fb-no');
-  const msg = ok ? { en: pick(T.right.en), ar: pick(T.right.ar) } : { en: pick(T.wrong.en), ar: pick(T.wrong.ar) };
+  const msg = skipped ? T.skipped : ok ? { en: pick(T.right.en), ar: pick(T.right.ar) } : { en: pick(T.wrong.en), ar: pick(T.wrong.ar) };
   document.getElementById('fbm').innerHTML = B(msg);
   const rev = document.getElementById('rev');
   if (!ok && q.t != null) { rev.href = ytAt(q.t); rev.innerHTML = `${B(T.review)} ▶ ${ts(q.t)}`; rev.onclick = e => { e.preventDefault(); watch(q.t); }; } else rev.remove();
+  return msg;
+}
+function finishQ(q, ok) {
+  ok = ok && q._miss === 0;
+  G.rec[G.i] = { ok };
+  stats.answer(q.qid, ok);
+  if (ok) { G.correct++; G.combo++; G.xp += 100 + (G.combo > 1 ? 25 * (G.combo - 1) : 0); sfx.correct(); if (G.combo > 1) setTimeout(() => sfx.combo(G.combo), 380); } else { G.combo = 0; G.mistakes += Math.max(1, q._miss); sfx.wrong(); }
+  const msg = q._dunno ? T.shown : feedback(q, ok);
+  if (q._dunno) feedback(q, false, false), document.getElementById('fbm').innerHTML = B(T.shown);
   bot(ok ? 'happy' : 'sad', B(msg));
-  document.getElementById('next').classList.add('show');
+  const nx = document.getElementById('next'); nx.classList.remove('ghost'); nx.innerHTML = `${B(G.i + 1 >= G.qs.length ? T.finish : T.next)} <span class="arr">→</span>`;
   hud();
+}
+// read-only view of the right answer (used when you go Back to a question you already answered or skipped)
+function solution(q, body) {
+  const L2 = (o, i) => B({ en: o.en[i], ar: o.ar[i] });
+  if (q.type === 'choice') body.innerHTML = `<div class="opts lock">${q.options.en.map((_, i) => `<div class="opt${i === q.answer ? ' right' : ''}"><span class="kl">${'ABCD'[i]}</span>${L2(q.options, i)}</div>`).join('')}</div>`;
+  else if (q.type === 'tf') body.innerHTML = `<div class="swipe" style="height:auto;padding:10px 0"><div class="scard" style="background:${q.answer ? 'var(--ok-soft)' : 'var(--bad-soft)'}">${B(q.q)}<div class="mono" style="font-size:14px;margin-top:12px;color:${q.answer ? 'var(--ok)' : 'var(--bad)'}">${B(q.answer ? T.true : T.false)}</div></div></div>`;
+  else if (q.type === 'connect') body.innerHTML = `<div class="conn sol">${q.left.en.map((_, i) => `<div class="node done">${L2(q.left, i)}</div><div class="node done">${L2(q.right, i)}</div>`).join('')}</div>`;
+  else if (q.type === 'sort') body.innerHTML = `<div class="bins">${q.buckets.en.map((_, b) => `<div class="bin"><h5>${L2(q.buckets, b)}</h5><div class="in">${q.items.filter(it => it.b === b).map(it => `<div class="chipd ok">${B(it)}</div>`).join('')}</div></div>`).join('')}</div>`;
+  else if (q.type === 'order') body.innerHTML = `<div class="olist">${q.items.en.map((_, i) => `<div class="oitem ok"><span class="mono" style="color:var(--orange)">${i + 1}</span>${L2(q.items, i)}</div>`).join('')}</div>`;
+  else if (q.type === 'fill') { const w = { en: q.options.en[q.answer], ar: q.options.ar[q.answer] };
+    body.innerHTML = `<div class="sentence">${B({ en: q.q.en.replace('___', `<span class="blank ok">${w.en}</span>`), ar: q.q.ar.replace('___', `<span class="blank ok">${w.ar}</span>`) })}</div>`; }
 }
 
 function watch(t) {
@@ -220,7 +236,7 @@ function sort(q, body, done, miss) {
 /* ---- order (drag to reorder) ---- */
 function order(q, body, done, miss) {
   const n = q.items.en.length; let cur = shuffle([...Array(n).keys()]); if (cur.every((v, i) => v === i)) cur.reverse();
-  body.innerHTML = `<div class="olist" id="ol"></div><button class="btn ghost check" id="chk">${B(T.check)}</button>`;
+  body.innerHTML = `<div class="olist" id="ol"></div><div class="row2"><button class="btn ghost check" id="chk">${B(T.check)}</button><button class="btn ghost check dunno" id="dunno">${B(T.dunno)}</button></div>`;
   const ol = body.querySelector('#ol');
   const draw = () => { ol.innerHTML = cur.map((i, p) => `<div class="oitem" data-i="${i}"><span class="h">⋮⋮</span><span class="mono" style="color:var(--orange)">${p + 1}</span>${B({ en: q.items.en[i], ar: q.items.ar[i] })}</div>`).join(''); bind(); };
   const bind = () => ol.querySelectorAll('.oitem').forEach(it => {
@@ -234,8 +250,9 @@ function order(q, body, done, miss) {
   body.querySelector('#chk').onclick = () => {
     const els = [...ol.children]; let all = true;
     els.forEach((x, p) => { const ok = +x.dataset.i === p; x.classList.toggle('ok', ok); x.classList.toggle('bad', !ok); if (!ok) all = false; });
-    if (all) { body.querySelector('#chk').remove(); ol.style.pointerEvents = 'none'; done(true); } else miss();
+    if (all) { body.querySelector('.row2').remove(); ol.style.pointerEvents = 'none'; done(true); } else miss();
   };
+  body.querySelector('#dunno').onclick = () => { cur = [...Array(n).keys()]; draw(); ol.querySelectorAll('.oitem').forEach(x => x.classList.add('ok')); ol.style.pointerEvents = 'none'; body.querySelector('.row2').remove(); q._miss++; q._dunno = true; done(false); };
 }
 /* ---- fill the gap ---- */
 function fill(q, body, done, miss) {

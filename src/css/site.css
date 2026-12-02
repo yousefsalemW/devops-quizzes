@@ -420,3 +420,34 @@ html[lang=ar] .mono{font-family:Plex,JBM,monospace;letter-spacing:0}
 .intro .skip{display:none}.intro.playing .skip{display:inline-flex}
 .lvn .nm{background:var(--bg);padding:2px 9px;border-radius:9px}
 .lvn .st{background:var(--bg);padding:0 6px;border-radius:8px}
+.qnav{display:flex;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}
+.qnav .btn{font-size:17px;padding:12px 20px}
+.qnav .btn:disabled{opacity:.35;pointer-events:none}
+.row2{display:flex;gap:10px;flex-wrap:wrap}
+.dunno{color:var(--muted)}
+.conn.sol{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.conn.sol .node::after{display:none}
+.conn.sol .node:nth-child(odd){position:relative}
+.conn.sol .node:nth-child(odd)::before{content:'→';position:absolute;inset-inline-end:calc(-1 * clamp(90px,18vw,200px) / 2 - 8px);top:50%;transform:translateY(-50%);color:var(--ok);font-weight:800}
+html[dir=rtl] .conn.sol .node:nth-child(odd)::before{content:'←'}
+/* 3D level map */
+.maphead{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-top:22px}
+.mapmeta{margin-inline-start:auto;text-align:end;color:var(--muted);font-size:15px}
+.mapmeta b{display:block;font-size:30px;color:var(--text)}
+.map3d{position:relative;margin:18px auto 0;max-width:1240px;user-select:none;-webkit-user-select:none}
+.map3d.o-l{aspect-ratio:1600/960}.map3d.o-p{aspect-ratio:800/1500;max-width:560px}
+.mapimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.pin{position:absolute;transform:translate(-50%,-60%);display:flex;flex-direction:column;align-items:center;z-index:2;text-decoration:none}
+.pin .coin{width:clamp(46px,5vw,64px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-family:Brico;font-weight:800;font-size:clamp(20px,2.2vw,28px);color:#2A1D15;
+ background:radial-gradient(circle at 35% 28%,#FFFFFF,#F1E6D4 70%);border:3px solid #D9C3A0;box-shadow:0 5px 0 #B89870,0 12px 18px -6px rgba(40,22,8,.55);transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.pin:hover .coin,.pin:focus-visible .coin{transform:translateY(-6px) scale(1.08)}
+.pin.done .coin{background:radial-gradient(circle at 35% 28%,#FFF1C4,#E9B44C 70%);border-color:#B57D16;box-shadow:0 5px 0 #8E5F0E,0 12px 18px -6px rgba(120,70,10,.6)}
+.pin.done .coin::after{content:'✓';position:absolute;top:-8px;inset-inline-end:-8px;width:24px;height:24px;border-radius:50%;background:var(--ok);color:#fff;font-size:14px;display:grid;place-items:center;border:2px solid #fff}
+.pin .coin{position:relative}
+.pin.next .coin{border-color:var(--orange);animation:pinpulse 1.8s ease-in-out infinite}
+@keyframes pinpulse{0%,100%{box-shadow:0 5px 0 #B4521A,0 0 0 0 rgba(240,138,60,.55)}50%{box-shadow:0 5px 0 #B4521A,0 0 0 14px rgba(240,138,60,0)}}
+.pin .lab{margin-top:10px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 11px 4px;border-radius:12px;background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--line);box-shadow:var(--shadow);white-space:nowrap}
+.pin .nm{font-weight:700;font-size:14px;color:var(--text)}
+.pin .st{font-size:12px;letter-spacing:2px;color:var(--line2)}.pin .st b{color:var(--gold-fill)}
+.map3d .nova{position:absolute;width:clamp(48px,5vw,70px);transform:translate(-20%,-95%);pointer-events:none;z-index:3;animation:breathe 2.6s ease-in-out infinite;filter:drop-shadow(0 10px 8px rgba(0,0,0,.3))}
+@media (max-width:719px){.pin .lab{padding:4px 9px}.pin .nm{font-size:13px}}

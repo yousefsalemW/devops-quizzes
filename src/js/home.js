@@ -14,17 +14,21 @@ pills.forEach((p, i) => {
   p.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') sfx.hoverPitch(i); });
   p.addEventListener('click', () => sfx.open());
 });
-if (!store.get('introSeen', false) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+let firstEver = !store.get('introSeen', false), seenThisVisit = sessionStorage.getItem('introShown');
+if (!seenThisVisit && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const v = document.getElementById('introVid');
   v.src = `/media/intro_${document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'}.mp4`;
   intro.hidden = false;
   let ended = false;
-  const end = () => { if (ended) return; ended = true; intro.classList.add('done'); store.set('introSeen', true); setTimeout(() => { intro.remove(); revealSocials(true); }, 350); };
-  document.getElementById('enter').addEventListener('click', () => {
-    intro.classList.add('playing'); sfx.whoosh(); setTimeout(() => sfx.hello(), 450);
-    v.addEventListener('ended', end); v.play().catch(end); setTimeout(end, 7000);
-  });
+  const end = () => { if (ended) return; ended = true; intro.classList.add('done'); store.set('introSeen', true); sessionStorage.setItem('introShown', 1); setTimeout(() => { intro.remove(); revealSocials(true); }, 350); };
+  const go = () => {
+    intro.classList.add('playing');
+    sfx.whenRunning(() => { sfx.whoosh(); setTimeout(() => sfx.hello(), 250); }, 900);
+    v.addEventListener('ended', end); v.play().catch(end); setTimeout(end, 3500);
+  };
   document.getElementById('skip').addEventListener('click', end);
+  // very first visit: one tap on "Enter" switches the sound on; after that the 2-second hello plays by itself on every visit
+  if (firstEver) document.getElementById('enter').addEventListener('click', go); else go();
 } else { intro.remove(); requestAnimationFrame(() => revealSocials(false)); }
 
 /* ---------- lifecycle drag game ---------- */

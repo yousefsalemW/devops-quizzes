@@ -17,7 +17,12 @@ function init() {
   verb.buffer = buf; const vg = ctx.createGain(); vg.gain.value = 0.18; verb.connect(vg).connect(master);
   return ctx;
 }
-['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => { init(); if (ctx?.state === 'suspended') ctx.resume(); }, { passive: true }));
+// Create the context right away: if the visitor already interacted with the site in this visit, Chrome lets it start
+// immediately (no 10-second silence on the next page). Otherwise it starts on the first tap/click/key.
+init(); ctx?.resume?.().catch(() => {});
+const wake = () => { init(); if (ctx?.state !== 'running') ctx?.resume?.().catch(() => {}); };
+['pointerdown', 'keydown', 'touchstart', 'click'].forEach(ev => addEventListener(ev, wake, { passive: true, capture: true }));
+addEventListener('pageshow', wake); document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
 
 const ok = () => ctx && ctx.state === 'running' && !muted;
 const out = (wet = true) => { const g = ctx.createGain(); g.connect(master); if (wet) g.connect(verb); return g; };
@@ -47,6 +52,8 @@ export const sfx = {
   setMuted(m) { muted = m; try { localStorage.setItem('muted', m ? '1' : '0'); } catch { } if (master) master.gain.setTargetAtTime(m ? 0 : 0.55, ctx.currentTime, 0.02); listeners.forEach(f => f(m)); },
   onMute(f) { listeners.add(f); },
   unlocked: () => ok(),
+  running: () => !!ctx && ctx.state === 'running',
+  whenRunning(fn, ms = 1500) { if (this.running()) return fn(); const t0 = performance.now(); const iv = setInterval(() => { if (this.running()) { clearInterval(iv); fn(); } else if (performance.now() - t0 > ms) clearInterval(iv); }, 40); },
   // UI
   hover() { if (!ok()) return; const n = performance.now(); if (n - lastHover < 45) return; lastHover = n; tone({ f: 2200, type: 'sine', dur: 0.04, vol: 0.05, wet: false }); },
   hoverPitch(i) { if (!ok()) return; tone({ f: N(12 + [0, 2, 4, 7, 9, 12, 14][i % 7]), dur: 0.12, vol: 0.07 }); },
