@@ -58,7 +58,7 @@ function startLevel(level) {
   app.innerHTML = `
    <div class="ptop"><a class="back" href="?v=${video.id}">← ${B(T.all)}</a><div class="prog"><i id="pg"></i></div><span class="combo" id="combo"></span><span class="xp" id="xp">0 XP</span></div>
    <div class="stage"><section class="qcard" id="card"></section>
-    <aside class="bot idle" id="bot"><img id="botImg" src="/img/robot_hello.webp" alt="" width="270" height="520"><div class="say" id="say">${B(T.hello)}</div></aside></div>`;
+    <aside class="bot idle" id="bot"><img id="botImg" src="/img/robot_hello.webp" alt="" width="312" height="482"><div class="say" id="say">${B(T.hello)}</div></aside></div>`;
   ask();
 }
 function bot(mood, text) {

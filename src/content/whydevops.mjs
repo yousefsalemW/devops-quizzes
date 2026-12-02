@@ -3,7 +3,7 @@ export default {
   id: 'whydevops',
   no: 2,
   path: '/why-devops/',
-  youtube: 'https://www.youtube.com/@yousef-salem', // TODO: exact video link
+  youtube: 'https://youtu.be/YvC4GUExgY8',
   duration: '3:28',
   cover: '/img/whydevops_cover.webp',
   nav: { en: 'Why DevOps?', ar: 'Why DevOps?' },

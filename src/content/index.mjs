@@ -16,7 +16,7 @@ export const SITE = {
       ['instagram', '@yousef_salem777', 'https://www.instagram.com/yousef_salem777'],
       ['tiktok', '@yousef_salem777', 'https://www.tiktok.com/@yousef_salem777'],
       ['x', '@Yousef_Salem777', 'https://x.com/Yousef_Salem777'],
-      ['facebook', 'Yousef Salem', 'https://www.facebook.com/'],
+      ['facebook', 'Yousef Salem', 'https://www.facebook.com/profile.php?id=61596587133583'],
     ],
   },
 };
