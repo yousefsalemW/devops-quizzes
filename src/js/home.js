@@ -1,5 +1,6 @@
 import { store, tr, fmt, sfx } from './common.js';
 import { stats } from './db.js';
+import LIFE from '../content/lifecycle.json';
 
 
 export function mount(sig) {
@@ -23,23 +24,16 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !new URLSearchPar
   let ended = false;
   const end = () => { if (ended) return; ended = true; intro.classList.add('done'); store.set('introSeen', true); setTimeout(() => { intro.remove(); revealSocials(true); }, 350); };
   const go = () => {
-    intro.classList.add('playing');
+    intro.classList.add('playing'); setTimeout(() => document.getElementById('luck')?.classList.add('in'), 380);
     sfx.whenRunning(() => { sfx.whoosh(); setTimeout(() => sfx.hello(), 250); }, 900);
     v.addEventListener('ended', end); v.play().catch(end); setTimeout(end, 3500);
   };
   document.getElementById('skip').addEventListener('click', end);
-  // Browsers block sound until the first click on a freshly opened page, so a fresh visit starts with "Enter".
-  // Coming back to Home from another page of the site, sound is already on: the 2-second hello plays straight away.
-  if (sfx.running()) go(); else document.getElementById('enter').addEventListener('click', go);
+  go(); // sound joins in if the browser already allows it (it does after the visitor's first click on the site)
 } else { intro.remove(); requestAnimationFrame(() => revealSocials(false)); }
 
 /* ---------- lifecycle drag game ---------- */
-// Waypoints along the ribbon centre, in the lifecycle image's own pixel space (1468×695).
-const W = [
-  [600, 262], [452, 150], [318, 118], [176, 190], [112, 370], [182, 520], [350, 566], [520, 488], [600, 425], [735, 345], [880, 215], [1062, 118],
-  [1250, 190], [1322, 350], [1250, 512], [1062, 566], [880, 470], [735, 345], [668, 300],
-];
-const STAGE_AT = [0, 2, 4, 6, 8, 11, 13, 15]; // waypoint index where each stage starts
+// Dense centre-line of the lifecycle ribbon, in the lifecycle image's own pixels (generated with the image).
 const NAMES = ['PLAN', 'CODE', 'BUILD', 'TEST', 'RELEASE', 'DEPLOY', 'OPERATE', 'MONITOR'];
 const MSG = [
   { en: 'Plan — the idea is on paper', ar: 'Plan — الفكرة على الورق' },
@@ -52,21 +46,10 @@ const MSG = [
   { en: 'Monitor — watching it live', ar: 'Monitor — بنراقبه لايف' },
 ];
 const OK = ['', '', '', '12/12 passed', 'v1.0', 'live', '99.9% up', 'all green'];
-
-// Catmull-Rom → dense polyline (closed)
-const pts = []; const n = W.length;
-for (let i = 0; i < n; i++) {
-  const p0 = W[(i - 1 + n) % n], p1 = W[i], p2 = W[(i + 1) % n], p3 = W[(i + 2) % n];
-  for (let t = 0; t < 1; t += 1 / 24) {
-    const t2 = t * t, t3 = t2 * t;
-    const f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
-    pts.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1]), i + t]);
-  }
-}
-const N = pts.length;
-const idxOfWaypoint = w => w * 24;
-const stageOf = k => { let s = 0; for (let i = 0; i < 8; i++) if (k >= idxOfWaypoint(STAGE_AT[i])) s = i; return s; };
-const pathD = (a, b) => { let d = ''; for (let k = a; k <= b; k++) { const p = pts[k % N]; d += (k === a ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1); } return d; };
+const IW = LIFE.w, IH = LIFE.h, pts = LIFE.pts, N = pts.length;
+const START = Math.round(LIFE.stages[1] * 0.78);                 // start on the "Plan" label, clear of the crossing
+const stageOf = j => { let s = 0; for (let i = 0; i < 8; i++) if (j >= LIFE.stages[i]) s = i; return s; };
+const pathD = (a, b) => { let d = ''; for (let j = a; j <= b; j++) { const p = pts[j % N]; d += (j === a ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1); } return d; };
 
 const board = document.getElementById('board'), prod = document.getElementById('prod'), img = prod.querySelector('img');
 const arrow = document.getElementById('arrow'), burst = document.getElementById('burst'), toast = document.getElementById('toast');
@@ -74,8 +57,8 @@ const glow = document.getElementById('trailGlow'), dots = document.getElementByI
 const stepsEl = [...document.querySelectorAll('#steps i')], stageTxt = document.getElementById('stageTxt'), okPill = document.getElementById('okPill');
 [...Array(8).keys()].forEach(i => { const im = new Image(); im.src = `/img/p${i}.webp`; });
 
-let lastDragSnd = 0, k = 0, maxK = 0, stage = 0, loops = 0, dragging = false, lastSpark = 0, idleT;
-const pct = p => [p[0] / 1468 * 100, p[1] / 695 * 100];
+let lastDragSnd = 0, k = START, maxK = START, stage = 0, loops = 0, dragging = false, lastSpark = 0, idleT;
+const pct = p => [p[0] / IW * 100, p[1] / IH * 100];
 function place() {
   const [x, y] = pct(pts[k % N]);
   prod.style.left = x + '%'; prod.style.top = y + '%';
@@ -83,8 +66,8 @@ function place() {
   const bw = board.clientWidth; arrow.style.left = `calc(${x}% + ${bw * 0.035}px)`; arrow.style.top = `calc(${y}% + ${bw * 0.02}px)`;
   const s = stageOf(k % N);
   if (s !== stage) setStage(s, true);
-  const end = Math.min(maxK, N);
-  glow.setAttribute('d', pathD(0, end)); dots.setAttribute('d', pathD(0, end));
+  const end = Math.min(maxK, START + N);
+  glow.setAttribute('d', pathD(START, end)); dots.setAttribute('d', pathD(START, end));
   prod.setAttribute('aria-valuenow', stage + 1);
 }
 function setStage(s, fx) {
@@ -112,14 +95,14 @@ function spark(x, y) {
 // nearest point, searched only a window ahead/behind so it never jumps across the crossing
 function nearest(px, py) {
   let best = k, bd = Infinity;
-  for (let d = -60; d <= 90; d++) {
-    const j = k + d; if (j < 0) continue;
+  for (let d = -45; d <= 70; d++) {
+    const j = k + d; if (j < START) continue;
     const p = pts[j % N]; const dd = (p[0] - px) ** 2 + (p[1] - py) ** 2;
     if (dd < bd) { bd = dd; best = j; }
   }
   return best;
 }
-function toImg(e) { const r = board.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 1468, (e.clientY - r.top) / r.height * 695]; }
+function toImg(e) { const r = board.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * IW, (e.clientY - r.top) / r.height * IH]; }
 prod.addEventListener('pointerdown', e => {
   dragging = true; sfx.grab(); prod.setPointerCapture(e.pointerId); prod.classList.add('drag'); arrow.style.opacity = 0; clearTimeout(idleT); e.preventDefault();
 });
@@ -135,7 +118,7 @@ const stop = () => { if (!dragging) return; dragging = false; sfx.release(); pro
 prod.addEventListener('pointerup', stop); prod.addEventListener('pointercancel', stop);
 prod.addEventListener('keydown', e => {
   const step = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 6 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -6 : 0;
-  if (!step) return; e.preventDefault(); k = Math.max(0, k + step); maxK = Math.max(maxK, k); place();
+  if (!step) return; e.preventDefault(); k = Math.max(START, k + step); maxK = Math.max(maxK, k); place();
 });
 document.addEventListener('langchange', () => { stageTxt.textContent = `STAGE ${stage + 1}/8 · ${NAMES[stage]}`; }, { signal: sig });
 setStage(0, false); place();

@@ -80,8 +80,7 @@ function out(rel, html) { const p = join(ROOT, rel); mkdirSync(dirname(p), { rec
 const sp = (list, sm) => list.map(([k, h, url], i) => `<a class="sp${sm ? ' sm' : ''}" style="--i:${i + (sm ? 3 : 0)}" href="${url}" target="_blank" rel="noopener" data-soc="${k}"><img src="/soc/${k}.webp" alt="" width="30" height="30">${h}<span class="go mono">open ↗</span></a>`).join('');
 out('index.html', head({ title: `${SITE.name} — learn DevOps by playing`, desc: 'A small game built from my YouTube videos: drag your app through the DevOps lifecycle, then test what you remember.', path: '/', entry: 'home' }) + nav('home') + `
 <div class="intro" id="intro" hidden>
- <div class="gate" id="gate"><img src="/img/avatar.webp" alt="" width="128" height="128"><strong>${SITE.name}</strong><button class="btn" id="enter">${L({ en: 'Enter', ar: 'ادخل' })} <span class="arr">→</span></button><span class="mono hintS">${L({ en: 'sound on 🔊', ar: 'الصوت شغال 🔊' })}</span></div>
- <video id="introVid" muted playsinline preload="auto"></video>
+ <div class="introrow"><video id="introVid" muted playsinline preload="auto"></video><div class="luck" id="luck" lang="ar" dir="rtl">بالتوفيق</div></div>
  <button class="btn ghost skip" id="skip">${L({ en: 'Skip', ar: 'تخطّي' })}</button>
 </div>
 <main class="hero">
@@ -93,9 +92,9 @@ out('index.html', head({ title: `${SITE.name} — learn DevOps by playing`, desc
    <div class="bar"><span class="mono" style="font-size:13px;color:var(--muted)" id="stageTxt">STAGE 1/8 · PLAN</span><span class="pill-ok mono" id="okPill"></span>
     <div class="steps" id="steps">${'<i></i>'.repeat(8)}</div></div>
    <div class="board" id="board">
-    <img class="lc" src="/img/lifecycle.webp" alt="DevOps lifecycle: Plan, Code, Build, Test, Release, Deploy, Operate, Monitor" width="1648" height="875">
-    <svg class="fx" id="fx" viewBox="0 0 1468 695" preserveAspectRatio="none" aria-hidden="true">
-     <defs><linearGradient id="trg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1468" y2="0"><stop offset="0" stop-color="#F08A3C"/><stop offset="1" stop-color="#E9B44C"/></linearGradient><filter id="blur"><feGaussianBlur stdDeviation="9"/></filter></defs>
+    <img class="lc" src="/img/lifecycle.webp" alt="DevOps lifecycle: Plan, Code, Build, Test, Release, Deploy, Operate, Monitor" width="1836" height="989">
+    <svg class="fx" id="fx" viewBox="0 0 1836 989" preserveAspectRatio="none" aria-hidden="true">
+     <defs><linearGradient id="trg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1836" y2="0"><stop offset="0" stop-color="#F08A3C"/><stop offset="1" stop-color="#E9B44C"/></linearGradient><filter id="blur"><feGaussianBlur stdDeviation="9"/></filter></defs>
      <path id="trailGlow" d="" stroke="url(#trg)" stroke-width="40" fill="none" stroke-linecap="round" filter="url(#blur)" opacity=".85"/>
      <path id="trailDots" d="" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="3 26"/>
      <path id="track" d="" fill="none" stroke="none"/>
