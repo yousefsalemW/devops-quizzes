@@ -1,20 +1,31 @@
-import { store, tr, fmt } from './common.js';
+import { store, tr, fmt, sfx } from './common.js';
 import { stats } from './db.js';
 
 stats.visit();
 
-/* ---------- intro: waving character, first visit only ---------- */
+/* ---------- intro: tap "Enter" (unlocks sound) → waving character → socials drop in ---------- */
 const intro = document.getElementById('intro'), soc = document.getElementById('soc');
-function revealSocials() { soc.classList.add('in'); }
+const pills = [...soc.querySelectorAll('.sp')];
+function revealSocials(withSound) {
+  soc.classList.add('in');
+  if (withSound) pills.forEach((p, i) => setTimeout(() => sfx.drop(i), 150 + i * 80));
+}
+pills.forEach((p, i) => {
+  p.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') sfx.hoverPitch(i); });
+  p.addEventListener('click', () => sfx.open());
+});
 if (!store.get('introSeen', false) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const v = document.getElementById('introVid');
   v.src = `/media/intro_${document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'}.mp4`;
   intro.hidden = false;
-  const end = () => { intro.classList.add('done'); store.set('introSeen', true); setTimeout(() => { intro.remove(); revealSocials(); }, 350); };
-  v.addEventListener('ended', end); document.getElementById('skip').addEventListener('click', end);
-  v.play().catch(end);
-  setTimeout(() => { if (document.body.contains(intro)) end(); }, 7000);
-} else { intro.remove(); requestAnimationFrame(revealSocials); }
+  let ended = false;
+  const end = () => { if (ended) return; ended = true; intro.classList.add('done'); store.set('introSeen', true); setTimeout(() => { intro.remove(); revealSocials(true); }, 350); };
+  document.getElementById('enter').addEventListener('click', () => {
+    intro.classList.add('playing'); sfx.whoosh(); setTimeout(() => sfx.hello(), 450);
+    v.addEventListener('ended', end); v.play().catch(end); setTimeout(end, 7000);
+  });
+  document.getElementById('skip').addEventListener('click', end);
+} else { intro.remove(); requestAnimationFrame(() => revealSocials(false)); }
 
 /* ---------- lifecycle drag game ---------- */
 // Waypoints along the ribbon centre, in the lifecycle image's own pixel space (1468×695).
@@ -57,7 +68,7 @@ const glow = document.getElementById('trailGlow'), dots = document.getElementByI
 const stepsEl = [...document.querySelectorAll('#steps i')], stageTxt = document.getElementById('stageTxt'), okPill = document.getElementById('okPill');
 [...Array(8).keys()].forEach(i => { const im = new Image(); im.src = `/img/p${i}.webp`; });
 
-let k = 0, maxK = 0, stage = 0, loops = 0, dragging = false, lastSpark = 0, idleT;
+let lastDragSnd = 0, k = 0, maxK = 0, stage = 0, loops = 0, dragging = false, lastSpark = 0, idleT;
 const pct = p => [p[0] / 1468 * 100, p[1] / 695 * 100];
 function place() {
   const [x, y] = pct(pts[k % N]);
@@ -79,8 +90,9 @@ function setStage(s, fx) {
   img.classList.add('out');
   setTimeout(() => { img.src = `/img/p${s}.webp`; img.classList.remove('out'); img.classList.remove('in'); void img.offsetWidth; img.classList.add('in'); }, 160);
   burst.classList.remove('go'); void burst.offsetWidth; burst.classList.add('go');
+  if (!(prev === 7 && s === 0)) sfx.stage(s);
   showToast(tr(MSG[s]));
-  if (prev === 7 && s === 0) { loops++; stats.shipLoop(); showToast(tr({ en: `Shipped! Loop ${loops + 1} → v1.${loops}`, ar: `اتشحن! اللفة ${loops + 1} ← v1.${loops}` })); }
+  if (prev === 7 && s === 0) { loops++; stats.shipLoop(); sfx.shipped(); showToast(tr({ en: `Shipped! Loop ${loops + 1} → v1.${loops}`, ar: `اتشحن! اللفة ${loops + 1} ← v1.${loops}` })); }
 }
 let tt; function showToast(t) { toast.textContent = t; toast.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('show'), 1800); }
 function spark(x, y) {
@@ -103,17 +115,17 @@ function nearest(px, py) {
 }
 function toImg(e) { const r = board.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 1468, (e.clientY - r.top) / r.height * 695]; }
 prod.addEventListener('pointerdown', e => {
-  dragging = true; prod.setPointerCapture(e.pointerId); prod.classList.add('drag'); arrow.style.opacity = 0; clearTimeout(idleT); e.preventDefault();
+  dragging = true; sfx.grab(); prod.setPointerCapture(e.pointerId); prod.classList.add('drag'); arrow.style.opacity = 0; clearTimeout(idleT); e.preventDefault();
 });
 prod.addEventListener('pointermove', e => {
   if (!dragging) return;
   const [x, y] = toImg(e); const j = nearest(x, y);
   if (j !== k) {
     k = j; maxK = Math.max(maxK, k); place();
-    const now = performance.now(); if (now - lastSpark > 60) { lastSpark = now; const [sx, sy] = pct(pts[k % N]); spark(sx, sy); }
+    const now = performance.now(); if (now - lastSpark > 60) { if (now - lastDragSnd > 130) { lastDragSnd = now; sfx.drag(); } lastSpark = now; const [sx, sy] = pct(pts[k % N]); spark(sx, sy); }
   }
 });
-const stop = () => { if (!dragging) return; dragging = false; prod.classList.remove('drag'); idleT = setTimeout(() => arrow.style.opacity = 1, 5000); };
+const stop = () => { if (!dragging) return; dragging = false; sfx.release(); prod.classList.remove('drag'); idleT = setTimeout(() => arrow.style.opacity = 1, 5000); };
 prod.addEventListener('pointerup', stop); prod.addEventListener('pointercancel', stop);
 prod.addEventListener('keydown', e => {
   const step = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 6 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -6 : 0;

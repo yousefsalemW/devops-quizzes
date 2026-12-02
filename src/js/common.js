@@ -1,4 +1,6 @@
-// Shared: theme, language (with RTL), mobile menu, local progress.
+// Shared: theme, language (with RTL), mobile menu, sound toggle, local progress.
+import { sfx } from './sfx.js';
+export { sfx };
 const root = document.documentElement;
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
@@ -22,12 +24,21 @@ function setLang(l) {
 }
 
 function initChrome() {
-  document.getElementById('themeBtn')?.addEventListener('click', () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
-  document.querySelectorAll('.seg [data-set]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.set)));
+  document.getElementById('themeBtn')?.addEventListener('click', () => { setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'); sfx.toggle(root.dataset.theme === 'dark'); });
+  document.querySelectorAll('.seg [data-set]').forEach(b => b.addEventListener('click', () => { setLang(b.dataset.set); sfx.toggle(true); }));
+  const sb = document.getElementById('soundBtn');
+  const paint = m => { sb?.classList.toggle('off', m); sb?.setAttribute('aria-pressed', String(m)); };
+  paint(sfx.muted); sfx.onMute(paint);
+  sb?.addEventListener('click', () => { const m = !sfx.muted; if (!m) sfx.setMuted(false); setTimeout(() => sfx.toggle(!m), 30); if (m) setTimeout(() => sfx.setMuted(true), 90); });
+  // gentle UI sounds: hover on interactive things, click on press
+  const sel = 'a,button,.opt,.node,.chipd,.oitem,.lvn,.scard';
+  let hovered = null;
+  document.addEventListener('pointerover', e => { const t = e.target.closest?.(sel); if (t && t !== hovered && e.pointerType === 'mouse' && !t.classList.contains('sp')) { hovered = t; sfx.hover(); } if (!t) hovered = null; });
+  document.addEventListener('click', e => { const t = e.target.closest?.('a,button'); if (t && !t.closest('#soundBtn,#themeBtn,.seg,.opt,.tfbtns,.sp,#enter')) sfx.click(); });
   setLang(lang());
   const btn = document.getElementById('menuBtn'), dr = document.getElementById('drawer');
   btn?.addEventListener('click', e => {
-    e.stopPropagation(); const open = dr.classList.toggle('open'); btn.setAttribute('aria-expanded', open);
+    e.stopPropagation(); const open = dr.classList.toggle('open'); btn.setAttribute('aria-expanded', open); if (open) sfx.open();
   });
   document.addEventListener('click', e => { if (dr?.classList.contains('open') && !dr.contains(e.target)) { dr.classList.remove('open'); btn.setAttribute('aria-expanded', false); } });
 }

@@ -18,6 +18,7 @@ const T = { // UI strings
 const ICON = {
   moon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
   sun: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  snd: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="w1" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="w2" d="M18.5 5.5a9 9 0 0 1 0 13"/><path class="x" d="m16 9 6 6m0-6-6 6"/></svg>',
   dots: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
   pad: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="7" width="20" height="12" rx="5"/><path d="M7 11v4M5 13h4"/><circle cx="16" cy="12" r="1" fill="currentColor"/><circle cx="18" cy="14.5" r="1" fill="currentColor"/></svg>',
   play: '<svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="var(--on-gold)"/></svg>',
@@ -58,6 +59,7 @@ function nav(active) {
  <a class="brand" href="/"><img src="/img/avatar.webp" alt="" width="40" height="40"><span>${SITE.name}</span></a>
  <nav class="links" aria-label="Main">${a}</nav>
  <div class="tools">
+  <button class="iconbtn" id="soundBtn" aria-label="Sound on / off" aria-pressed="false">${ICON.snd}</button>
   <button class="iconbtn" id="themeBtn" aria-label="Toggle light / dark"><span class="i-moon">${ICON.moon}</span><span class="i-sun">${ICON.sun}</span></button>
   <div class="seg" role="group" aria-label="Language"><button data-set="en">EN</button><button data-set="ar">ع</button></div>
   <button class="iconbtn menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">${ICON.dots}</button>
@@ -78,6 +80,7 @@ function out(rel, html) { const p = join(ROOT, rel); mkdirSync(dirname(p), { rec
 const sp = (list, sm) => list.map(([k, h, url], i) => `<a class="sp${sm ? ' sm' : ''}" style="--i:${i + (sm ? 3 : 0)}" href="${url}" target="_blank" rel="noopener" data-soc="${k}"><img src="/soc/${k}.webp" alt="" width="30" height="30">${h}<span class="go mono">open ↗</span></a>`).join('');
 out('index.html', head({ title: `${SITE.name} — learn DevOps by playing`, desc: 'A small game built from my YouTube videos: drag your app through the DevOps lifecycle, then test what you remember.', path: '/', entry: 'home' }) + nav('home') + `
 <div class="intro" id="intro" hidden>
+ <div class="gate" id="gate"><img src="/img/avatar.webp" alt="" width="128" height="128"><strong>${SITE.name}</strong><button class="btn" id="enter">${L({ en: 'Enter', ar: 'ادخل' })} <span class="arr">→</span></button><span class="mono hintS">${L({ en: 'sound on 🔊', ar: 'الصوت شغال 🔊' })}</span></div>
  <video id="introVid" muted playsinline preload="auto"></video>
  <button class="btn ghost skip" id="skip">${L({ en: 'Skip', ar: 'تخطّي' })}</button>
 </div>
@@ -85,7 +88,7 @@ out('index.html', head({ title: `${SITE.name} — learn DevOps by playing`, desc
  <section>
   <div class="tag">${L({ en: '// learn devops by doing', ar: '// اتعلّم DevOps بالتجربة' })}</div>
   <h1>${L({ en: 'Ship the product<br><em>through <span class="ul">every<svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2,8 C25,2 60,1 98,6" stroke="var(--orange)" stroke-width="3.2" fill="none" stroke-linecap="round"/></svg></span> stage.</em>', ar: 'وصّل الـ product<br><em>لكل <span class="ul">مرحلة<svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2,8 C25,2 60,1 98,6" stroke="var(--orange)" stroke-width="3.2" fill="none" stroke-linecap="round"/></svg></span>.</em>' })}</h1>
-  <p class="lead">${L({ en: 'A little game built from my YouTube videos. Drag the box around the DevOps lifecycle — then see how much you remember.', ar: 'لعبة صغيرة معمولة من فيديوهاتي على يوتيوب. اسحب الصندوق على مراحل الـ DevOps Lifecycle — وبعدين شوف فاكر قد إيه.' })}</p>
+  <p class="lead">${L({ en: 'Drag the box around the DevOps lifecycle and watch your app grow at every stage — then test yourself on each video.', ar: 'اسحب الصندوق على مراحل الـ DevOps Lifecycle وشوف التطبيق بيكبر في كل مرحلة — وبعدين اختبر نفسك في كل فيديو.' })}</p>
   <div class="game" id="game">
    <div class="bar"><span class="mono" style="font-size:13px;color:var(--muted)" id="stageTxt">STAGE 1/8 · PLAN</span><span class="pill-ok mono" id="okPill"></span>
     <div class="steps" id="steps">${'<i></i>'.repeat(8)}</div></div>
@@ -109,8 +112,8 @@ out('index.html', head({ title: `${SITE.name} — learn DevOps by playing`, desc
  <aside class="side">
   <img class="me" src="/img/yousef.webp" alt="Yousef A Salem" width="619" height="1100">
   <div class="soc" id="soc">
-   <div class="grp mono">WORK</div>${sp(SITE.socials.work)}
-   <div class="hr"></div><div class="grp mono">SOCIAL</div>${sp(SITE.socials.social, true)}
+   ${sp(SITE.socials.work)}
+   <div class="hr"></div>${sp(SITE.socials.social, true)}
   </div>
  </aside>
 </main>
@@ -135,7 +138,7 @@ for (const v of VIDEOS) {
   const chs = v.chapters.map((c, i) => `
  <article class="ch${i % 2 ? ' rev' : ''}" id="part-${i + 1}">
   <div class="no" aria-hidden="true">${String(i + 1).padStart(2, '0')}</div>
-  <a class="pic" href="${ytLink(c.s)}" target="_blank" rel="noopener"><img src="${c.img}" alt="" loading="lazy" width="960" height="540"><span class="mono">▶ ${c.t}</span></a>
+  <a class="pic" data-t="${c.s}" href="${ytLink(c.s)}" target="_blank" rel="noopener"><img src="${c.img}" alt="" loading="lazy" width="960" height="540"><span class="mono">▶ ${c.t}</span></a>
   <div><span class="ts mono">${c.t} — ${L(c.label)}</span><h3>${L(c.title)}</h3>
    <ul>${c.points.en.map((p, j) => `<li>${L({ en: p, ar: c.points.ar[j] })}</li>`).join('')}</ul>${extra(c.extra)}</div>
  </article>`).join('');
@@ -150,7 +153,8 @@ for (const v of VIDEOS) {
   <div class="meta"><b>${v.levels.length} ${L(T.levels)}</b><span>${L(T.saved)}</span></div>
   <div class="lvls" id="lvlBar"><span class="n mono" id="lvlN">0/${v.levels.length}</span>${v.levels.map(l => `<i data-id="${l.id}"></i>`).join('')}</div>
  </div>
- <a class="vid" href="${v.youtube}" target="_blank" rel="noopener" aria-label="Watch on YouTube"><div class="frame"><div class="in"><img src="${v.cover}" alt="" width="1280" height="720"><div class="play">${ICON.play}</div><span class="dur mono">${v.duration}</span><span class="yt">${L(T.watch)} ↗</span></div></div></a>
+ <a class="vid" id="player" data-yt="${v.youtube.split('/').pop().split('?')[0]}" href="${v.youtube}" target="_blank" rel="noopener" aria-label="Play video"><div class="frame"><div class="in"><img src="${v.cover}" alt="" width="1280" height="720"><div class="play">${ICON.play}</div><span class="dur mono">${v.duration}</span><span class="yt">${L({ en: 'Play here', ar: 'شغّل هنا' })} ▶</span></div></div></a>
+ <a class="ytlink mono" href="${v.youtube}" target="_blank" rel="noopener">${L(T.watch)} ↗</a>
  <div class="rh"><h2>${L(T.review)}</h2><span class="mono" style="color:var(--muted);font-size:14px">${v.chapters.length} ${L(T.parts)} · ${readMin} ${L(T.min)}</span></div>
  <nav class="toc">${v.chapters.map((c, i) => `<a href="#part-${i + 1}"><b>${c.t}</b>${L(c.label)}</a>`).join('')}</nav>
  ${chs}

@@ -1,4 +1,4 @@
-import { tr, lang, progress, store } from './common.js';
+import { tr, lang, progress, store, sfx } from './common.js';
 import { stats } from './db.js';
 import { byId, SITE } from '../content/index.mjs';
 
@@ -36,17 +36,49 @@ const B = o => `<span data-l="en">${o.en}</span><span data-l="ar">${o.ar}</span>
 const ts = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const ytAt = s => video.youtube.includes('@') ? video.youtube : `${video.youtube}${video.youtube.includes('?') ? '&' : '?'}t=${s}`;
 
-/* ---------------- level map ---------------- */
+/* ---------------- level map: a winding road, every level open ---------------- */
 function renderMap() {
   document.title = `${tr(video.nav)} quiz — ${SITE.name}`;
+  const doneN = video.levels.filter(l => progress.get(l.id)).length;
+  const next = video.levels.findIndex(l => !progress.get(l.id));
   app.innerHTML = `
    <div class="ptop"><a class="back" href="${video.path}">← ${B(T.back)}</a></div>
    <div class="tag" style="margin-top:26px">${B(video.tag)}</div>
    <h1 class="vh1">${B(video.title)}</h1>
-   <p class="lead">${B(T.pick)}</p>
-   <div class="map">${video.levels.map((l, i) => { const p = progress.get(l.id); const st = p ? p.stars : 0;
-    return `<a class="lv${p ? ' done' : ''}" href="?v=${video.id}&l=${l.id}"><span class="n">${String(i + 1).padStart(2, '0')} · ${l.ask} ${B({ en: 'questions', ar: 'أسئلة' })}</span><strong>${B(l.title)}</strong><span class="st">${'<b>★</b>'.repeat(st)}${'★'.repeat(3 - st)}</span></a>`; }).join('')}</div>`;
+   <p class="lead">${B(T.pick)} <span class="mono" style="font-size:14px">· ${doneN}/${video.levels.length}</span></p>
+   <div class="road" id="road"><svg id="roadSvg"></svg>
+    ${video.levels.map((l, i) => { const p = progress.get(l.id); const st = p ? p.stars : 0;
+      return `<a class="lvn${p ? ' done' : ''}${i === next ? ' next' : ''}" href="?v=${video.id}&l=${l.id}" data-i="${i}"><span class="dot">${i + 1}</span><span class="nm">${B(l.title)}</span><span class="st">${'<b>★</b>'.repeat(st)}${'★'.repeat(3 - st)}</span></a>`; }).join('')}
+    ${next >= 0 ? '<img class="nova" id="nova" src="/img/robot_hello.webp" alt="" width="312" height="482">' : ''}
+   </div>`;
+  layoutRoad();
+  app.querySelectorAll('.lvn').forEach(n => n.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') sfx.hoverPitch(+n.dataset.i); }));
 }
+function layoutRoad() {
+  const road = document.getElementById('road'); if (!road) return;
+  const nodes = [...road.querySelectorAll('.lvn')], n = nodes.length, W = road.clientWidth;
+  const pts = [];
+  if (W >= 760) {
+    const pad = 80, H = 440, mid = H / 2 - 10, amp = n > 6 ? 95 : 70;
+    road.style.height = H + 'px';
+    nodes.forEach((_, i) => pts.push([n === 1 ? W / 2 : pad + i * (W - 2 * pad) / (n - 1), mid + (i % 2 ? amp : -amp) * (i % 4 < 2 ? 1 : 0.75)]));
+  } else {
+    const step = 150; road.style.height = (90 + (n - 1) * step + 110) + 'px';
+    nodes.forEach((_, i) => pts.push([W * (i % 2 ? 0.7 : 0.3), 80 + i * step]));
+  }
+  if (document.dir === 'rtl' && W >= 760) pts.forEach(p => p[0] = W - p[0]);
+  nodes.forEach((el, i) => { el.style.left = pts[i][0] + 'px'; el.style.top = pts[i][1] + 'px'; el.style.transform = 'translate(-50%,-37px)'; });
+  // smooth road through the dots
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    d += ` C${p1[0] + (p2[0] - p0[0]) / 6},${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6},${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]},${p2[1]}`;
+  }
+  document.getElementById('roadSvg').innerHTML = `<path d="${d}" fill="none" stroke="var(--line)" stroke-width="22" stroke-linecap="round"/><path d="${d}" fill="none" stroke="var(--gold-fill)" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 14" opacity=".9"/>`;
+  const nova = document.getElementById('nova'); const ni = nodes.findIndex(x => x.classList.contains('next'));
+  if (nova && ni >= 0) { nova.style.left = (pts[ni][0] + 44) + 'px'; nova.style.top = (pts[ni][1] - 18) + 'px'; }
+}
+addEventListener('resize', () => layoutRoad());
 
 /* ---------------- game ---------------- */
 let G;
@@ -65,6 +97,7 @@ function bot(mood, text) {
   const b = document.getElementById('bot'), img = document.getElementById('botImg');
   img.src = `/img/robot_${mood}.webp`; b.className = 'bot ' + (mood === 'happy' ? 'happy' : mood === 'sad' ? 'sad' : 'idle');
   document.getElementById('say').innerHTML = text;
+  if (mood === 'think') sfx.robotThink(); else if (mood === 'happy') setTimeout(() => sfx.robotHappy(), 260); else if (mood === 'sad') setTimeout(() => sfx.robotSad(), 260);
 }
 function hud() {
   document.getElementById('pg').style.width = `${G.i / G.qs.length * 100}%`;
@@ -83,23 +116,30 @@ function ask() {
   bot('think', B(T.think));
   q._miss = 0;
   const done = ok => finishQ(q, ok);
-  ({ choice, tf, connect, sort, order, fill })[q.type](q, document.getElementById('body'), done, () => { q._miss++; bot('sad', B({ en: pick(T.wrong.en), ar: pick(T.wrong.ar) })); });
+  ({ choice, tf, connect, sort, order, fill })[q.type](q, document.getElementById('body'), done, () => { q._miss++; sfx.wrong(); bot('sad', B({ en: pick(T.wrong.en), ar: pick(T.wrong.ar) })); });
   document.getElementById('next').onclick = () => { G.i++; G.i < G.qs.length ? ask() : result(); };
 }
 function finishQ(q, ok) {
   ok = ok && q._miss === 0;
   stats.answer(q.qid, ok);
-  if (ok) { G.correct++; G.combo++; G.xp += 100 + (G.combo > 1 ? 25 * (G.combo - 1) : 0); } else { G.combo = 0; G.mistakes += Math.max(1, q._miss); }
+  if (ok) { G.correct++; G.combo++; G.xp += 100 + (G.combo > 1 ? 25 * (G.combo - 1) : 0); sfx.correct(); if (G.combo > 1) setTimeout(() => sfx.combo(G.combo), 380); } else { G.combo = 0; G.mistakes += Math.max(1, q._miss); sfx.wrong(); }
   const fb = document.getElementById('fb'); fb.className = 'fb show ' + (ok ? 'fb-ok' : 'fb-no');
   const msg = ok ? { en: pick(T.right.en), ar: pick(T.right.ar) } : { en: pick(T.wrong.en), ar: pick(T.wrong.ar) };
   document.getElementById('fbm').innerHTML = B(msg);
   const rev = document.getElementById('rev');
-  if (!ok && q.t != null) { rev.href = ytAt(q.t); rev.innerHTML = `${B(T.review)} ▶ ${ts(q.t)}`; } else rev.remove();
+  if (!ok && q.t != null) { rev.href = ytAt(q.t); rev.innerHTML = `${B(T.review)} ▶ ${ts(q.t)}`; rev.onclick = e => { e.preventDefault(); watch(q.t); }; } else rev.remove();
   bot(ok ? 'happy' : 'sad', B(msg));
   document.getElementById('next').classList.add('show');
   hud();
 }
 
+function watch(t) {
+  const id = video.youtube.split('/').pop().split('?')[0]; sfx.open();
+  const m = el(`<div class="vmodal" role="dialog" aria-modal="true"><div class="box"><button class="close">✕ ${B({ en: 'Close', ar: 'اقفل' })}</button><iframe src="https://www.youtube.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1&start=${t}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="YouTube video"></iframe></div></div>`);
+  const close = () => { m.remove(); removeEventListener('keydown', esc); }; const esc = e => { if (e.key === 'Escape') close(); };
+  m.addEventListener('click', e => { if (e.target === m || e.target.closest('.close')) close(); }); addEventListener('keydown', esc);
+  document.body.appendChild(m);
+}
 /* ---- choice ---- */
 function choice(q, body, done) {
   const order = shuffle(q.options.en.map((_, i) => i));
@@ -117,7 +157,7 @@ function tf(q, body, done) {
   body.innerHTML = `<p style="color:var(--muted);font-size:15px;margin-bottom:6px">${B(T.tf)}</p><div class="swipe"><div class="scard" id="sc">${B(q.q)}</div></div>
    <div class="tfbtns"><button class="f">✕ ${B(T.false)}</button><button class="t">✓ ${B(T.true)}</button></div>`;
   const c = body.querySelector('#sc'); let x0 = null, dx = 0, used = false;
-  const answer = v => { if (used) return; used = true; const ok = v === q.answer; const dir = (v ? 1 : -1) * (document.dir === 'rtl' ? -1 : 1);
+  const answer = v => { if (used) return; used = true; sfx.swipe(); const ok = v === q.answer; const dir = (v ? 1 : -1) * (document.dir === 'rtl' ? -1 : 1);
     c.style.transform = `translateX(${dir * 140}%) rotate(${dir * 18}deg)`; c.style.opacity = 0;
     setTimeout(() => { c.style.transition = 'none'; c.style.transform = ''; c.style.opacity = 1; c.style.background = ok ? 'var(--ok-soft)' : 'var(--bad-soft)'; c.style.borderColor = ok ? 'var(--ok)' : 'var(--bad)';
       c.insertAdjacentHTML('beforeend', `<div class="mono" style="font-size:14px;margin-top:12px;color:${q.answer ? 'var(--ok)' : 'var(--bad)'}">${B(q.answer ? T.true : T.false)}</div>`); }, 260);
@@ -132,7 +172,7 @@ function tf(q, body, done) {
 }
 /* ---- connect (draw lines) ---- */
 function connect(q, body, done, miss) {
-  const n = q.left.en.length, ro = shuffle([...Array(n).keys()]);
+  const n = q.left.en.length; let ro = shuffle([...Array(n).keys()]); for (let k = 0; k < 20 && n > 1 && ro.some((v, i) => v === i); k++) ro = shuffle(ro); if (n === 2 && ro[0] === 0) ro = [1, 0];
   body.innerHTML = `<div class="conn"><svg id="lines"></svg><div class="col l">${q.left.en.map((_, i) => `<div class="node" data-i="${i}">${B({ en: q.left.en[i], ar: q.left.ar[i] })}</div>`).join('')}</div>
    <div class="col r">${ro.map(i => `<div class="node" data-i="${i}">${B({ en: q.right.en[i], ar: q.right.ar[i] })}</div>`).join('')}</div></div>`;
   const wrap = body.firstElementChild, svg = wrap.querySelector('svg'); let sel = null, live = null, matched = 0;
@@ -143,10 +183,10 @@ function connect(q, body, done, miss) {
     p.setAttribute('stroke', cls === 'ok' ? 'var(--ok)' : cls === 'bad' ? 'var(--bad)' : 'var(--gold-fill)'); p.setAttribute('stroke-width', cls === 'ok' ? 5 : 4);
     if (cls === 'ok') p.style.filter = 'drop-shadow(0 0 6px var(--gold-fill))'; if (!cls) p.setAttribute('stroke-dasharray', '8 8'); svg.appendChild(p); return p; };
   const tryPair = (L, R) => { const ok = L.dataset.i === R.dataset.i;
-    if (ok) { line(dot(L, 'l'), dot(R, 'r'), 'ok'); L.classList.add('done'); R.classList.add('done'); matched++; if (matched === n) done(true); }
+    if (ok) { sfx.zap(); line(dot(L, 'l'), dot(R, 'r'), 'ok'); L.classList.add('done'); R.classList.add('done'); matched++; if (matched === n) done(true); }
     else { const p = line(dot(L, 'l'), dot(R, 'r'), 'bad'); L.classList.add('bad'); R.classList.add('bad'); miss(); setTimeout(() => { p.remove(); L.classList.remove('bad', 'on'); R.classList.remove('bad'); }, 600); } };
   wrap.querySelectorAll('.col.l .node').forEach(L => {
-    L.addEventListener('pointerdown', e => { sel?.classList.remove('on'); sel = L; L.classList.add('on'); L.setPointerCapture(e.pointerId); live = null; });
+    L.addEventListener('pointerdown', e => { sfx.pick(); sel?.classList.remove('on'); sel = L; L.classList.add('on'); L.setPointerCapture(e.pointerId); live = null; });
     L.addEventListener('pointermove', e => { if (sel !== L || !e.buttons) return; const w = wrap.getBoundingClientRect(); live?.remove(); live = line(dot(L, 'l'), [e.clientX - w.left, e.clientY - w.top]); });
     L.addEventListener('pointerup', e => { live?.remove(); live = null; const R = document.elementsFromPoint(e.clientX, e.clientY).find(x => x.closest?.('.col.r .node'))?.closest('.node');
       if (R && !R.classList.contains('done')) { tryPair(L, R); sel = null; } });
@@ -156,7 +196,7 @@ function connect(q, body, done, miss) {
 /* ---- generic pointer drag (cards / words) ---- */
 function draggable(node, onDrop, onTap) {
   let ghost = null, sx, sy, moved = false;
-  node.addEventListener('pointerdown', e => { if (node.classList.contains('ok')) return; e.preventDefault(); sx = e.clientX; sy = e.clientY; moved = false; node.setPointerCapture(e.pointerId); });
+  node.addEventListener('pointerdown', e => { if (node.classList.contains('ok')) return; e.preventDefault(); sfx.pick(); sx = e.clientX; sy = e.clientY; moved = false; node.setPointerCapture(e.pointerId); });
   node.addEventListener('pointermove', e => { if (sx == null) return; if (!moved && Math.hypot(e.clientX - sx, e.clientY - sy) < 6) return;
     if (!moved) { moved = true; ghost = node.cloneNode(true); ghost.classList.add('drag'); document.body.appendChild(ghost); node.style.opacity = .35; }
     ghost.style.left = e.clientX - ghost.offsetWidth / 2 + 'px'; ghost.style.top = e.clientY - ghost.offsetHeight / 2 + 'px';
@@ -172,7 +212,7 @@ function sort(q, body, done, miss) {
   body.innerHTML = `<div class="pool">${items.map(it => `<div class="chipd" data-b="${it.b}">${B(it)}</div>`).join('')}</div>
    <div class="bins">${q.buckets.en.map((_, i) => `<div class="bin" data-b="${i}"><h5>${B({ en: q.buckets.en[i], ar: q.buckets.ar[i] })}</h5><div class="in"></div></div>`).join('')}</div>`;
   let left = items.length, sel = null;
-  const drop = (chip, bin) => { if (chip.dataset.b === bin.dataset.b) { chip.classList.add('ok'); bin.querySelector('.in').appendChild(chip); if (--left === 0) done(true); }
+  const drop = (chip, bin) => { if (chip.dataset.b === bin.dataset.b) { sfx.snap(); chip.classList.add('ok'); bin.querySelector('.in').appendChild(chip); if (--left === 0) done(true); }
     else { chip.classList.add('bad'); miss(); setTimeout(() => chip.classList.remove('bad'), 450); } sel?.classList.remove('on'); sel = null; };
   body.querySelectorAll('.chipd').forEach(c => draggable(c, drop, ch => { sel?.style.removeProperty('border-color'); sel = ch; ch.style.borderColor = 'var(--gold-fill)'; }));
   body.querySelectorAll('.bin').forEach(b => b.addEventListener('click', () => { if (sel) { sel.style.removeProperty('border-color'); drop(sel, b); } }));
@@ -184,9 +224,9 @@ function order(q, body, done, miss) {
   const ol = body.querySelector('#ol');
   const draw = () => { ol.innerHTML = cur.map((i, p) => `<div class="oitem" data-i="${i}"><span class="h">⋮⋮</span><span class="mono" style="color:var(--orange)">${p + 1}</span>${B({ en: q.items.en[i], ar: q.items.ar[i] })}</div>`).join(''); bind(); };
   const bind = () => ol.querySelectorAll('.oitem').forEach(it => {
-    it.addEventListener('pointerdown', e => { it.setPointerCapture(e.pointerId); it.classList.add('drag'); it._y = e.clientY; });
+    it.addEventListener('pointerdown', e => { sfx.pick(); it.setPointerCapture(e.pointerId); it.classList.add('drag'); it._y = e.clientY; });
     it.addEventListener('pointermove', e => { if (!it.classList.contains('drag')) return; const over = document.elementsFromPoint(e.clientX, e.clientY).find(x => x.classList?.contains('oitem') && x !== it);
-      if (over) { const a = cur.indexOf(+it.dataset.i), b = cur.indexOf(+over.dataset.i); cur.splice(a, 1); cur.splice(b, 0, +it.dataset.i); const y = it._y; draw(); const nw = ol.querySelector(`[data-i="${it.dataset.i}"]`); nw.classList.add('drag'); nw.setPointerCapture?.(e.pointerId); nw._y = y; } });
+      if (over) { sfx.pick(); const a = cur.indexOf(+it.dataset.i), b = cur.indexOf(+over.dataset.i); cur.splice(a, 1); cur.splice(b, 0, +it.dataset.i); const y = it._y; draw(); const nw = ol.querySelector(`[data-i="${it.dataset.i}"]`); nw.classList.add('drag'); nw.setPointerCapture?.(e.pointerId); nw._y = y; } });
     const up = () => ol.querySelectorAll('.drag').forEach(x => x.classList.remove('drag'));
     it.addEventListener('pointerup', up); it.addEventListener('pointercancel', up);
   });
@@ -204,7 +244,7 @@ function fill(q, body, done, miss) {
   body.innerHTML = `<div class="sentence">${B({ en: `${parts.en[0]}<span class="blank" data-b="${q.answer}">&nbsp;</span>${parts.en[1] || ''}`, ar: `${parts.ar[0]}<span class="blank" data-b="${q.answer}">&nbsp;</span>${parts.ar[1] || ''}` })}</div>
    <div class="words">${order.map(i => `<div class="chipd" data-b="${i}">${B({ en: q.options.en[i], ar: q.options.ar[i] })}</div>`).join('')}</div>`;
   const put = chip => { const ok = chip.dataset.b === String(q.answer);
-    if (ok) { body.querySelectorAll('.blank').forEach(b => { b.innerHTML = chip.innerHTML; b.classList.add('ok'); }); chip.classList.add('ok'); body.querySelector('.words').style.pointerEvents = 'none'; done(true); }
+    if (ok) { sfx.snap(); body.querySelectorAll('.blank').forEach(b => { b.innerHTML = chip.innerHTML; b.classList.add('ok'); }); chip.classList.add('ok'); body.querySelector('.words').style.pointerEvents = 'none'; done(true); }
     else { chip.classList.add('bad'); miss(); setTimeout(() => chip.classList.remove('bad'), 450); } };
   body.querySelectorAll('.chipd').forEach(c => draggable(c, ch => put(ch), put));
 }
@@ -214,6 +254,7 @@ function result() {
   const secs = (performance.now() - G.t0) / 1000, n = G.qs.length, pct = G.correct / n;
   const stars = pct >= 0.9 ? 3 : pct >= 0.6 ? 2 : 1;
   progress.save(G.level.id, { stars, score: G.correct, of: n });
+  setTimeout(() => sfx.levelDone(stars), 200);
   stats.levelEnd(G.level.id, { stars, seconds: secs, attempts: 1 + G.mistakes });
   const idx = video.levels.indexOf(G.level), nextL = video.levels[idx + 1];
   document.getElementById('pg').style.width = '100%';
