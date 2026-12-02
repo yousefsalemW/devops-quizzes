@@ -10,13 +10,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: npm run build
-        env:
-          VITE_FB_API_KEY: ${{ vars.VITE_FB_API_KEY }}
-          VITE_FB_AUTH_DOMAIN: ${{ vars.VITE_FB_AUTH_DOMAIN }}
-          VITE_FB_PROJECT_ID: ${{ vars.VITE_FB_PROJECT_ID }}
-          VITE_FB_APP_ID: ${{ vars.VITE_FB_APP_ID }}
-          VITE_RECAPTCHA_KEY: ${{ vars.VITE_RECAPTCHA_KEY }}
+      - run: npm run build   # Firebase web config is public and lives in .env.production
       - uses: actions/upload-artifact@v4
         with: { name: dist, path: dist }
   deploy:
@@ -31,5 +25,4 @@ jobs:
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          projectId: ${{ vars.VITE_FB_PROJECT_ID }}
           channelId: live
