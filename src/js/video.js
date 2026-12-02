@@ -1,6 +1,8 @@
 import { progress, sfx } from './common.js';
 import { stats } from './db.js';
 import { byId } from '../content/index.mjs';
+
+export function mount(sig) {
 stats.visit();
 const v = byId[document.querySelector('main[data-video]')?.dataset.video];
 if (v) {
@@ -19,3 +21,4 @@ player?.addEventListener('click', e => { if (player.classList.contains('on')) re
 document.querySelectorAll('.pic[data-t]').forEach(a => a.addEventListener('click', e => {
   e.preventDefault(); sfx.open(); play(+a.dataset.t); player.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }));
+}

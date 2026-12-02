@@ -1,6 +1,8 @@
 import { tr, fmt } from './common.js';
 import { stats } from './db.js';
 import { VIDEOS } from '../content/index.mjs';
+
+export function mount(sig) {
 const body = document.getElementById('statsBody');
 const L = (en, ar) => `<span data-l="en">${en}</span><span data-l="ar">${ar}</span>`;
 (async () => {
@@ -33,3 +35,4 @@ const L = (en, ar) => `<span data-l="en">${en}</span><span data-l="ar">${ar}</sp
   }
   body.innerHTML = h;
 })();
+}

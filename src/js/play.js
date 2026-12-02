@@ -3,6 +3,8 @@ import { stats } from './db.js';
 import { byId, SITE } from '../content/index.mjs';
 import MAPS from '../content/maps.json';
 
+
+export function mount(sig) {
 stats.visit();
 const app = document.getElementById('app');
 const qs = new URLSearchParams(location.search);
@@ -29,7 +31,8 @@ const T = {
     order: { en: 'Drag to reorder, then check.', ar: 'اسحب ورتّب، وبعدين اتأكد.' },
     fill: { en: 'Drag the right word into the gap — or tap it.', ar: 'اسحب الكلمة الصح للفراغ — أو دوس عليها.' } },
   done: { en: 'Level complete', ar: 'المستوى خلص' }, again: { en: 'Play again', ar: 'العب تاني' }, nextLv: { en: 'Next level', ar: 'المستوى اللي بعده' },
-  share: { en: 'Share my result', ar: 'شارك نتيجتي' }, save: { en: 'Save image', ar: 'احفظ الصورة' }, all: { en: 'All levels', ar: 'كل المستويات' },
+  share: { en: 'Share certificate', ar: 'شارك الشهادة' }, cert: { en: 'Your certificate', ar: 'شهادتك' },
+  yourName: { en: 'Your name on the certificate (optional)', ar: 'اسمك على الشهادة (اختياري)' }, namePh: { en: 'e.g. Ahmed Hassan', ar: 'مثلًا: أحمد حسن' }, save: { en: 'Download', ar: 'تحميل' }, all: { en: 'All levels', ar: 'كل المستويات' },
   time: { en: 'time', ar: 'الوقت' }, score: { en: 'correct', ar: 'صح' },
 };
 const t = k => tr(T[k]);
@@ -64,13 +67,13 @@ function layoutMap() {
   const img = document.getElementById('mapImg'), src = `/img/map_${video.id}_${o}_${th}.webp`;
   if (img.getAttribute('src') !== src) img.src = src;
   map.className = 'map3d o-' + o;
-  const pts = MAPS[`${video.id}_${o}`] || [];
-  map.querySelectorAll('.pin').forEach((el, i) => { const p = pts[i]; if (!p) return; el.style.left = p[0] + '%'; el.style.top = p[1] + '%'; });
+  const M2 = MAPS[`${video.id}_${o}`] || { pts: [] }, pts = M2.pts; map.style.aspectRatio = `${M2.w} / ${M2.h}`;
+  map.querySelectorAll('.pin').forEach((el, i) => { const p = pts[i]; if (!p) return; el.style.left = p[0] + '%'; el.style.top = p[1] + '%'; const up = o === 'l' && pts.length > 1 && p[1] < Math.max(...pts.map(q => q[1])) - 5; el.classList.toggle('up', up); });
   const nova = document.getElementById('nova'), ni = [...map.querySelectorAll('.pin')].findIndex(x => x.classList.contains('next'));
-  if (nova && pts[ni]) { nova.style.left = `calc(${pts[ni][0]}% + ${o === 'l' ? 52 : 44}px)`; nova.style.top = `calc(${pts[ni][1]}% - 8px)`; }
+  if (nova && pts[ni]) { nova.style.left = `calc(${pts[ni][0]}% + ${o === 'l' ? 40 : 44}px)`; nova.style.top = `calc(${pts[ni][1]}% + ${o === 'l' ? 40 : -8}px)`; }
 }
-addEventListener('resize', () => layoutMap());
-document.addEventListener('themechange', () => layoutMap());
+addEventListener('resize', () => layoutMap(), { signal: sig });
+document.addEventListener('themechange', () => layoutMap(), { signal: sig });
 
 /* ---------------- game ---------------- */
 let G;
@@ -283,39 +286,91 @@ function result() {
     <p class="mono" style="color:var(--muted)">${G.correct}/${n} ${B(T.score)} · ${Math.round(secs)}s ${B(T.time)} · ${G.xp} XP</p>
     <div class="row">${nextL ? `<a class="btn" href="?v=${video.id}&l=${nextL.id}">${B(T.nextLv)} <span class="arr">→</span></a>` : ''}
      <a class="btn ghost" href="?v=${video.id}&l=${G.level.id}">${B(T.again)}</a><a class="btn ghost" href="?v=${video.id}">${B(T.all)}</a></div>
-    <div class="sharecard"><canvas id="cv" width="1200" height="630" style="width:100%;display:block"></canvas></div>
-    <div class="row"><button class="btn ghost" id="shareBtn">${B(T.share)}</button><a class="btn ghost" id="saveBtn" download="yousef-salem-devops-quiz.png">${B(T.save)}</a></div></div>`;
-  drawCard(stars).then(url => {
-    document.getElementById('saveBtn').href = url;
-    document.getElementById('shareBtn').onclick = async () => {
-      const blob = await (await fetch(url)).blob(); const file = new File([blob], 'devops-quiz.png', { type: 'image/png' });
-      const data = { files: [file], title: SITE.name, text: `${tr(G.level.title)} ★${stars}/3 — ${SITE.url}${video.path}` };
-      if (navigator.canShare?.(data)) navigator.share(data).catch(() => {}); else document.getElementById('saveBtn').click();
-    };
-  });
+    <div class="certbox"><h3>${B(T.cert)}</h3>
+     <label class="namefield"><span>${B(T.yourName)}</span><input id="certName" maxlength="40" autocomplete="name" placeholder="${tr(T.namePh)}"></label>
+     <div class="sharecard"><canvas id="cv" width="1600" height="1131" style="width:100%;display:block"></canvas></div>
+     <div class="row"><button class="btn" id="shareBtn">${B(T.share)}</button><a class="btn ghost" id="saveBtn" download="devops-certificate.png">${B(T.save)}</a></div></div></div>`;
+  const nameIn = document.getElementById('certName'); nameIn.value = store.get('certName', '');
+  let url = '';
+  const redraw = async () => { url = await drawCert(stars, n, secs, nameIn.value.trim()); document.getElementById('saveBtn').href = url; };
+  let tmr; nameIn.addEventListener('input', () => { store.set('certName', nameIn.value.trim()); clearTimeout(tmr); tmr = setTimeout(redraw, 150); });
+  redraw();
+  document.getElementById('shareBtn').onclick = async () => {
+    const blob = await (await fetch(url)).blob(); const file = new File([blob], 'devops-certificate.png', { type: 'image/png' });
+    const data = { files: [file], title: SITE.name, text: `${tr(G.level.title)} · ${tr(video.nav)} ★${stars}/3 — ${SITE.url}${video.path}` };
+    if (navigator.canShare?.(data)) navigator.share(data).catch(() => {}); else document.getElementById('saveBtn').click();
+  };
 }
-async function drawCard(stars) {
+async function drawCert(stars, n, secs, name) {
   await document.fonts.ready;
-  const cv = document.getElementById('cv'), c = cv.getContext('2d'), dark = document.documentElement.dataset.theme === 'dark', ar = lang() === 'ar';
-  const col = dark ? { bg: '#15100C', s: '#1F1712', t: '#F2E9DC', m: '#B3A08B', g: '#E9B44C', o: '#F08A3C', l: '#33271E' } : { bg: '#F6F0E6', s: '#FFFCF6', t: '#2A1D15', m: '#78644F', g: '#E9B44C', o: '#D9651E', l: '#E4D7C3' };
-  c.fillStyle = col.bg; c.fillRect(0, 0, 1200, 630);
-  c.fillStyle = col.s; c.strokeStyle = col.l; c.lineWidth = 2; c.beginPath(); c.roundRect(40, 40, 1120, 550, 36); c.fill(); c.stroke();
-  const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
-  const [rb, av] = await Promise.all([load(`/img/robot_${stars === 3 ? 'happy' : 'hello'}.webp`), load('/img/avatar.webp')]);
-  if (rb) c.drawImage(rb, 880, 110, 230, 230 * rb.height / rb.width);
-  const F = ar ? 'Plex' : 'Brico';
-  c.textAlign = 'left'; c.direction = 'ltr';
-  c.fillStyle = col.o; c.font = `600 24px JBM`; c.fillText(`${tr(video.nav).toUpperCase()} · QUIZ`, 100, 130);
-  c.fillStyle = col.t; c.font = `800 64px ${F}`; c.fillText(tr(G.level.title), 100, 215);
-  c.font = `400 110px serif`; for (let i = 0; i < 3; i++) { c.fillStyle = i < stars ? col.g : col.l; c.fillText('★', 100 + i * 110, 350); }
-  c.fillStyle = col.m; c.font = `500 30px ${ar ? 'Plex' : 'DMS'}`; c.fillText(`${G.correct}/${G.qs.length} ${tr(T.score)} · ${G.xp} XP`, 100, 420);
-  if (av) { c.save(); c.beginPath(); c.arc(130, 510, 30, 0, 7); c.clip(); c.drawImage(av, 100, 480, 60, 60); c.restore(); }
-  c.fillStyle = col.t; c.font = `700 28px Brico`; c.fillText(SITE.name, 175, 520);
-  c.fillStyle = col.m; c.font = `500 22px JBM`; c.fillText(SITE.url.replace('https://', ''), 175, 552);
+  const cv = document.getElementById('cv'), c = cv.getContext('2d'), W = 1600, H = 1131, ar = lang() === 'ar';
+  const ink = '#2A1D15', mut = '#7A644F', gold = '#B57D16', goldL = '#E9B44C', paper = '#FBF6EC';
+  const serif = ar ? 'Plex, DMS' : 'Fraunces', sans = ar ? 'Plex, DMS' : 'DMS';
+  c.reset?.(); c.direction = ar ? 'rtl' : 'ltr'; c.textAlign = 'center';
+  // paper + subtle radial light
+  c.fillStyle = paper; c.fillRect(0, 0, W, H);
+  const rg = c.createRadialGradient(W / 2, H / 2, 100, W / 2, H / 2, 900); rg.addColorStop(0, 'rgba(255,255,255,.7)'); rg.addColorStop(1, 'rgba(233,180,76,.10)'); c.fillStyle = rg; c.fillRect(0, 0, W, H);
+  // guilloche-like line pattern in the margins
+  c.save(); c.strokeStyle = 'rgba(181,125,22,.10)'; c.lineWidth = 1;
+  for (let i = 0; i < 70; i++) { c.beginPath(); c.ellipse(W / 2, H / 2, 640 + i * 4, 420 + i * 3, 0, 0, Math.PI * 2); c.stroke(); } c.restore();
+  // double gold frame
+  c.strokeStyle = gold; c.lineWidth = 10; c.strokeRect(40, 40, W - 80, H - 80);
+  c.strokeStyle = goldL; c.lineWidth = 2; c.strokeRect(66, 66, W - 132, H - 132);
+  // corner ornaments
+  const corner = (x, y, sx, sy) => { c.save(); c.translate(x, y); c.scale(sx, sy); c.strokeStyle = gold; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(0, 70); c.quadraticCurveTo(0, 0, 70, 0); c.stroke(); c.beginPath(); c.arc(22, 22, 9, 0, 7); c.fillStyle = goldL; c.fill(); c.restore(); };
+  corner(84, 84, 1, 1); corner(W - 84, 84, -1, 1); corner(84, H - 84, 1, -1); corner(W - 84, H - 84, -1, -1);
+  // header
+  c.fillStyle = gold; c.font = `600 26px ${ar ? 'Plex, DMS' : 'JBM'}`; c.fillText(ar ? `${tr(video.nav)} · كويز DevOps` : `${tr(video.nav).toUpperCase()} · DEVOPS QUIZ`, W / 2, 178);
+  c.fillStyle = ink; c.font = `${ar ? '700' : 'italic 500'} 92px ${serif}`; c.fillText(ar ? 'شهادة إتمام' : 'Certificate of Completion', W / 2, 290);
+  c.fillStyle = goldL; c.fillRect(W / 2 - 90, 322, 180, 4);
+  // recipient
+  c.fillStyle = mut; c.font = `400 32px ${sans}`;
+  if (name) {
+    c.fillText(ar ? 'تشهد هذه الشهادة بأن' : 'This is to certify that', W / 2, 400);
+    let fs = 96; c.font = `${ar ? '700' : 'italic 600'} ${fs}px ${serif}`; while (c.measureText(name).width > 1100 && fs > 50) { fs -= 4; c.font = `${ar ? '700' : 'italic 600'} ${fs}px ${serif}`; }
+    c.fillStyle = ink; c.fillText(name, W / 2, 495);
+    c.strokeStyle = 'rgba(42,29,21,.25)'; c.lineWidth = 2; c.beginPath(); c.moveTo(W / 2 - 420, 525); c.lineTo(W / 2 + 420, 525); c.stroke();
+    c.fillStyle = mut; c.font = `400 32px ${sans}`; c.fillText(ar ? 'أتمّ بنجاح' : 'has successfully completed', W / 2, 578);
+  } else {
+    c.fillText(ar ? 'تشهد هذه الشهادة بإتمام' : 'This certifies the successful completion of', W / 2, 440);
+  }
+  const lvN = video.levels.indexOf(G.level) + 1;
+  c.fillStyle = ink; c.font = `700 52px ${ar ? 'Plex, Brico' : 'Brico'}`;
+  c.fillText(ar ? `المستوى ${lvN} — ${tr(G.level.title)}` : `Level ${lvN} — ${tr(G.level.title)}`, W / 2, name ? 648 : 540);
+  c.fillStyle = mut; c.font = `400 30px ${sans}`;
+  c.fillText(ar ? `من كويز «${tr(video.nav)}» على قناة Yousef A Salem` : `of the “${tr(video.nav)}” quiz by Yousef A Salem`, W / 2, name ? 696 : 596);
+  // stars + score line
+  const sy = name ? 742 : 668; c.font = `400 54px serif`;
+  for (let i = 0; i < 3; i++) { c.fillStyle = i < stars ? goldL : '#E4D7C3'; c.fillText('★', W / 2 + (i - 1) * 66, sy + 18); }
+  const date = new Date().toLocaleDateString(ar ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  c.fillStyle = ink; c.font = `500 30px ${sans}`;
+  c.fillText(ar ? `النتيجة ${G.correct}/${n} · ${G.xp} XP · ${Math.round(secs)} ثانية` : `Score ${G.correct}/${n}  ·  ${G.xp} XP  ·  ${Math.round(secs)}s`, W / 2, sy + 70);
+  // footer: date (left) · seal (centre) · signature (right)
+  const fy = H - 170; c.textAlign = 'center';
+  c.strokeStyle = 'rgba(42,29,21,.3)'; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(230, fy); c.lineTo(560, fy); c.stroke(); c.beginPath(); c.moveTo(W - 560, fy); c.lineTo(W - 230, fy); c.stroke();
+  c.fillStyle = ink; c.font = `500 30px ${sans}`; c.fillText(date, 395, fy - 18);
+  c.fillStyle = mut; c.font = `400 24px ${sans}`; c.fillText(ar ? 'التاريخ' : 'Date', 395, fy + 38);
+  c.fillStyle = ink; c.font = `italic 500 46px Fraunces`; c.fillText('Yousef A Salem', W - 395, fy - 16);
+  c.fillStyle = mut; c.font = `400 24px ${sans}`; c.fillText(ar ? 'صاحب المحتوى' : 'Host · YouTube', W - 395, fy + 38);
+  // seal
+  const sx = W / 2, sY = fy - 4;
+  c.save(); c.translate(sx, sY); c.scale(0.72, 0.72);
+  for (let i = 0; i < 24; i++) { c.rotate(Math.PI / 12); c.fillStyle = gold; c.beginPath(); c.moveTo(0, -112); c.lineTo(10, -96); c.lineTo(-10, -96); c.fill(); }
+  const sg = c.createRadialGradient(-20, -20, 10, 0, 0, 100); sg.addColorStop(0, '#FFE7A8'); sg.addColorStop(1, '#C8922A');
+  c.fillStyle = sg; c.beginPath(); c.arc(0, 0, 98, 0, 7); c.fill();
+  c.strokeStyle = '#8E5F0E'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 82, 0, 7); c.stroke();
+  c.strokeStyle = '#5a3a0a'; c.lineWidth = 9; c.lineCap = 'round'; c.beginPath();
+  for (let t = 0; t <= Math.PI * 2 + 0.01; t += 0.05) { const d = 1 + Math.sin(t) ** 2, x = 52 * Math.cos(t) / d, y = 52 * Math.sin(t) * Math.cos(t) / d; t ? c.lineTo(x, y - 6) : c.moveTo(x, y - 6); } c.stroke();
+  c.fillStyle = '#5a3a0a'; c.font = `800 18px JBM`; c.textAlign = 'center'; c.direction = 'ltr'; c.fillText('DEVOPS', 0, 52);
+  c.restore();
+  c.direction = 'ltr'; c.fillStyle = mut; c.font = `500 22px JBM`; c.fillText(SITE.url.replace('https://', ''), W / 2, H - 62);
   return cv.toDataURL('image/png');
 }
 
 /* ---------------- route ---------------- */
 const lv = video.levels.find(l => l.id === qs.get('l'));
 lv ? startLevel(lv) : renderMap();
-document.addEventListener('langchange', () => { if (!lv) renderMap(); });
+document.addEventListener('langchange', () => { if (!lv) renderMap(); }, { signal: sig });
+}

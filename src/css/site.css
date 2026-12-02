@@ -434,8 +434,8 @@ html[dir=rtl] .conn.sol .node:nth-child(odd)::before{content:'←'}
 .maphead{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-top:22px}
 .mapmeta{margin-inline-start:auto;text-align:end;color:var(--muted);font-size:15px}
 .mapmeta b{display:block;font-size:30px;color:var(--text)}
-.map3d{position:relative;margin:18px auto 0;max-width:1240px;user-select:none;-webkit-user-select:none}
-.map3d.o-l{aspect-ratio:1600/960}.map3d.o-p{aspect-ratio:800/1500;max-width:560px}
+.map3d{position:relative;margin:30px 0 0;width:min(1440px,calc(100vw - 24px));left:50%;translate:-50% 0;user-select:none;-webkit-user-select:none}
+.map3d.o-p{max-width:560px}
 .mapimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .pin{position:absolute;transform:translate(-50%,-60%);display:flex;flex-direction:column;align-items:center;z-index:2;text-decoration:none}
 .pin .coin{width:clamp(46px,5vw,64px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-family:Brico;font-weight:800;font-size:clamp(20px,2.2vw,28px);color:#2A1D15;
@@ -451,3 +451,13 @@ html[dir=rtl] .conn.sol .node:nth-child(odd)::before{content:'←'}
 .pin .st{font-size:12px;letter-spacing:2px;color:var(--line2)}.pin .st b{color:var(--gold-fill)}
 .map3d .nova{position:absolute;width:clamp(48px,5vw,70px);transform:translate(-20%,-95%);pointer-events:none;z-index:3;animation:breathe 2.6s ease-in-out infinite;filter:drop-shadow(0 10px 8px rgba(0,0,0,.3))}
 @media (max-width:719px){.pin .lab{padding:4px 9px}.pin .nm{font-size:13px}}
+.pin.up{flex-direction:column-reverse;transform:translate(-50%,calc(-100% + 30px))}
+.pin.up .lab{margin:0 0 10px}
+.certbox{margin-top:34px;padding-top:26px;border-top:1px solid var(--line);text-align:start}
+.certbox h3{font-family:Brico;font-size:24px;text-align:center}
+.namefield{display:flex;flex-direction:column;gap:6px;max-width:520px;margin:14px auto 0}
+.namefield span{font-size:14px;color:var(--muted);font-weight:600}
+.namefield input{font:inherit;font-size:17px;padding:13px 15px;border-radius:12px;border:1.5px solid var(--line2);background:var(--bg);color:var(--text)}
+.namefield input:focus{outline:none;border-color:var(--gold-fill);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold-fill) 25%,transparent)}
+.certbox .sharecard{max-width:640px}
+.certbox .row{justify-content:center}

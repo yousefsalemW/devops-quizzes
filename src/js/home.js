@@ -1,6 +1,8 @@
 import { store, tr, fmt, sfx } from './common.js';
 import { stats } from './db.js';
 
+
+export function mount(sig) {
 stats.visit();
 
 /* ---------- intro: tap "Enter" (unlocks sound) → waving character → socials drop in ---------- */
@@ -14,21 +16,21 @@ pills.forEach((p, i) => {
   p.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') sfx.hoverPitch(i); });
   p.addEventListener('click', () => sfx.open());
 });
-let firstEver = !store.get('introSeen', false), seenThisVisit = sessionStorage.getItem('introShown');
-if (!seenThisVisit && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !new URLSearchParams(location.search).has('nointro')) {
   const v = document.getElementById('introVid');
   v.src = `/media/intro_${document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'}.mp4`;
   intro.hidden = false;
   let ended = false;
-  const end = () => { if (ended) return; ended = true; intro.classList.add('done'); store.set('introSeen', true); sessionStorage.setItem('introShown', 1); setTimeout(() => { intro.remove(); revealSocials(true); }, 350); };
+  const end = () => { if (ended) return; ended = true; intro.classList.add('done'); store.set('introSeen', true); setTimeout(() => { intro.remove(); revealSocials(true); }, 350); };
   const go = () => {
     intro.classList.add('playing');
     sfx.whenRunning(() => { sfx.whoosh(); setTimeout(() => sfx.hello(), 250); }, 900);
     v.addEventListener('ended', end); v.play().catch(end); setTimeout(end, 3500);
   };
   document.getElementById('skip').addEventListener('click', end);
-  // very first visit: one tap on "Enter" switches the sound on; after that the 2-second hello plays by itself on every visit
-  if (firstEver) document.getElementById('enter').addEventListener('click', go); else go();
+  // Browsers block sound until the first click on a freshly opened page, so a fresh visit starts with "Enter".
+  // Coming back to Home from another page of the site, sound is already on: the 2-second hello plays straight away.
+  if (sfx.running()) go(); else document.getElementById('enter').addEventListener('click', go);
 } else { intro.remove(); requestAnimationFrame(() => revealSocials(false)); }
 
 /* ---------- lifecycle drag game ---------- */
@@ -135,7 +137,7 @@ prod.addEventListener('keydown', e => {
   const step = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 6 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -6 : 0;
   if (!step) return; e.preventDefault(); k = Math.max(0, k + step); maxK = Math.max(maxK, k); place();
 });
-document.addEventListener('langchange', () => { stageTxt.textContent = `STAGE ${stage + 1}/8 · ${NAMES[stage]}`; });
+document.addEventListener('langchange', () => { stageTxt.textContent = `STAGE ${stage + 1}/8 · ${NAMES[stage]}`; }, { signal: sig });
 setStage(0, false); place();
 
 /* ---------- live numbers under the game ---------- */
@@ -146,3 +148,4 @@ setStage(0, false); place();
   const L = (en, ar) => `<span data-l="en">${en}</span><span data-l="ar">${ar}</span>`;
   line.innerHTML = `<span><b>${fmt(g.plays || 0)}</b> ${L('plays', 'لعبة')}</span><span><b>${fmt(g.answers || 0)}</b> ${L('answers', 'إجابة')}</span><span><b>${acc}%</b> ${L('correct', 'صح')}</span>`;
 })();
+}
