@@ -81,7 +81,7 @@ main,header,footer{position:relative;z-index:1}
   .menu-btn{display:grid}
   .iconbtn{width:40px;height:40px}
 }
-@media (max-width:420px){.brand span{display:none}}
+@media (max-width:460px){.brand span{display:none}}
 
 /* ============ Buttons ============ */
 .btn{white-space:nowrap;display:inline-flex;align-items:center;gap:12px;font-family:Brico;font-weight:700;font-size:20px;padding:15px 24px;border-radius:14px;background:var(--gold-fill);color:var(--on-gold);box-shadow:0 2px 0 rgba(0,0,0,.12),0 10px 24px -10px rgba(181,125,22,.7);transition:transform .15s,box-shadow .2s}
