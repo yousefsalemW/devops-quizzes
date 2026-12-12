@@ -1,12 +1,13 @@
 import mindset from './mindset.mjs';
 import whydevops from './whydevops.mjs';
+import winwin from './winwin.mjs';
 // Add a new video: import it and append it here. Pages, nav, quiz and stats pick it up automatically.
-export const VIDEOS = [mindset, whydevops];
+export const VIDEOS = [mindset, whydevops, winwin];
 export const byId = Object.fromEntries(VIDEOS.map(v => [v.id, v]));
 // Top-nav groups. Put each video id in one group; `soon` lists videos not on the site yet.
 export const GROUPS = [
   { id: 'devops', label: { en: 'DevOps Learning', ar: 'تعلّم DevOps' }, videos: ['mindset', 'whydevops'] },
-  { id: 'work', label: { en: 'Work Mindset', ar: 'عقلية الشغل' }, videos: [], soon: [{ en: 'WIN WIN', ar: 'WIN WIN' }] },
+  { id: 'work', label: { en: 'Work Mindset', ar: 'عقلية الشغل' }, videos: ['winwin'] },
 ];
 export const SITE = {
   name: 'Yousef A Salem',
