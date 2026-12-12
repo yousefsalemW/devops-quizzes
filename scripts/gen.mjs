@@ -71,13 +71,14 @@ function nav(active) {
 const foot = `<footer class="foot">
  <span>© ${new Date().getFullYear()} ${SITE.name}</span>
  <a href="/stats/">${L(T.stats)}</a>
+ <a href="https://portfolio-phi-beige-14.vercel.app/" target="_blank" rel="noopener">${L({ en: 'Portfolio ↗', ar: 'البورتفوليو ↗' })}</a>
  <span class="r mono">${L({ en: 'built &amp; deployed with CI/CD · <a href="https://github.com/yousefsalemW" target="_blank" rel="noopener">view source</a>', ar: 'اتبنى واتنشر بـ CI/CD · <a href="https://github.com/yousefsalemW" target="_blank" rel="noopener">الكود</a>' })}</span>
 </footer>`;
 
 function out(rel, html) { const p = join(ROOT, rel); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, html); console.log('wrote', rel); }
 
 /* ---------------- HOME ---------------- */
-const sp = (list, sm) => list.map(([k, h, url], i) => `<a class="sp${sm ? ' sm' : ''}" style="--i:${i + (sm ? 3 : 0)}" href="${url}" target="_blank" rel="noopener" data-soc="${k}"><img src="/soc/${k}.webp" alt="" width="30" height="30">${h}<span class="go mono">open ↗</span></a>`).join('');
+const sp = (list, sm) => list.map(([k, h, url], i) => `<a class="sp${sm ? ' sm' : ''}" style="--i:${i + (sm ? SITE.socials.work.length : 0)}" href="${url}" target="_blank" rel="noopener" data-soc="${k}"><img src="/soc/${k}.webp" alt="" width="30" height="30">${h}<span class="go mono">open ↗</span></a>`).join('');
 out('index.html', head({ title: `${SITE.name} — learn DevOps by playing`, desc: 'Drag your app through the DevOps lifecycle, then test yourself with interactive quizzes on each video — by Yousef A Salem.', path: '/', entry: 'home' }) + nav('home') + `
 <div class="intro" id="intro" hidden>
  <div class="introrow"><img id="introImg" class="introimg" alt="" width="330" height="800"><div class="luck" id="luck" lang="ar" dir="rtl">بالتوفيق</div></div>

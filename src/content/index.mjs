@@ -8,6 +8,7 @@ export const SITE = {
   url: 'https://yousefsalem-devops.web.app',
   socials: {
     work: [
+      ['portfolio', 'Portfolio', 'https://portfolio-phi-beige-14.vercel.app/'],
       ['youtube', '@yousef-salem', 'https://www.youtube.com/@yousef-salem'],
       ['linkedin', 'Yousef Salem', 'https://www.linkedin.com/in/yousef-salem-1a5757401'],
       ['github', '@yousefsalemW', 'https://github.com/yousefsalemW'],
