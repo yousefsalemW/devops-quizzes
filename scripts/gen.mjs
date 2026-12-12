@@ -163,7 +163,7 @@ for (const v of VIDEOS) {
   <div class="meta"><b>${v.levels.length} ${L(T.levels)}</b><span>${L(T.saved)}</span></div>
   <div class="lvls" id="lvlBar"><span class="n mono" id="lvlN">0/${v.levels.length}</span>${v.levels.map(l => `<i data-id="${l.id}"></i>`).join('')}</div>
  </div>
- <a class="vid${v.vertical ? ' vert' : ''}" id="player" data-yt="${v.youtube.split('/').pop().split('?')[0]}" href="${v.youtube}" target="_blank" rel="noopener" aria-label="Play video"><div class="frame"><div class="in"><img src="${v.cover}" alt="" width="${v.vertical ? 720 : 1280}" height="${v.vertical ? 1280 : 720}"><div class="play">${ICON.play}</div><span class="dur mono">${v.duration}</span><span class="yt">${L({ en: 'Play here', ar: 'شغّل هنا' })} ▶</span></div></div></a>
+ <a class="vid${v.vertical ? ' vert' : ''}" id="player" data-yt="${v.youtube.split('/').pop().split('?')[0]}" href="${v.youtube}" target="_blank" rel="noopener" aria-label="Play video"><div class="frame"><div class="in"><img src="${v.cover}" alt="" width="${v.vertical ? 720 : 1280}" height="${v.vertical ? 1280 : 720}"><div class="play"${v.playAt ? ` style="left:${v.playAt[0]};top:${v.playAt[1]}"` : ''}>${ICON.play}</div><span class="dur mono">${v.duration}</span><span class="yt">${L({ en: 'Play here', ar: 'شغّل هنا' })} ▶</span></div></div></a>
  <a class="ytlink mono" href="${v.youtube}" target="_blank" rel="noopener">${L(T.watch)} ↗</a>
  <div class="rh"><h2>${L(T.review)}</h2><span class="mono" style="color:var(--muted);font-size:14px">${v.chapters.length} ${L(T.parts)} · ${readMin} ${L(T.min)}</span></div>
  <nav class="toc">${v.chapters.map((c, i) => `<a href="#part-${i + 1}"><b>${c.t}</b>${L(c.label)}</a>`).join('')}</nav>
