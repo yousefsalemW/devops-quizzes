@@ -61,6 +61,25 @@ main,header,footer{position:relative;z-index:1}
 .links a:hover{color:var(--text)}
 .links a.on{color:var(--text)}
 .links a.on::after{content:'';position:absolute;inset-inline:0;bottom:-19px;height:3px;border-radius:3px;background:var(--gold-fill)}
+.links{align-items:center}
+.dd{position:relative}
+.ddbtn{display:flex;align-items:center;gap:6px;padding:6px 0;font:inherit;color:inherit;transition:color .2s}
+.ddbtn .caret{transition:transform .2s}
+.dd:hover .ddbtn,.dd:focus-within .ddbtn,.dd.on .ddbtn{color:var(--text)}
+.dd.on .ddbtn::after{content:'';position:absolute;inset-inline:0;bottom:-19px;height:3px;border-radius:3px;background:var(--gold-fill)}
+.ddmenu{position:absolute;top:calc(100% + 14px);inset-inline-start:-14px;min-width:220px;background:var(--raised);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-lg);padding:8px;display:none;flex-direction:column;z-index:60}
+.ddmenu::before{content:'';position:absolute;inset-inline:0;top:-16px;height:16px}
+.dd:hover .ddmenu,.dd:focus-within .ddmenu,.dd.open .ddmenu{display:flex;animation:pop .18s ease-out}
+.dd:hover .caret,.dd:focus-within .caret,.dd.open .caret{transform:rotate(180deg)}
+.ddmenu a,.ddmenu .soon{padding:11px 14px;border-radius:10px;color:var(--text)}
+.ddmenu a:hover{background:var(--gold-soft)}
+.ddmenu a.on{background:var(--gold-soft)}
+.ddmenu a.on::after{display:none}
+.soon{display:flex;align-items:center;gap:10px;opacity:.55;cursor:default}
+.soon small{font-size:11px;padding:2px 7px;border-radius:6px;border:1px solid var(--line2);color:var(--muted);text-transform:uppercase}
+.dgrp{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);padding:12px 14px 4px}
+html[lang=ar] .dgrp{font-family:Plex;letter-spacing:0;font-size:13px}
+.drawer .soon{padding:13px 14px;font-weight:600}
 .tools{display:flex;gap:10px;align-items:center}
 .iconbtn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line2);display:grid;place-items:center;background:var(--surface);transition:transform .15s}
 .iconbtn:active{transform:scale(.94)}

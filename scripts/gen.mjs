@@ -2,7 +2,7 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { VIDEOS, SITE } from '../src/content/index.mjs';
+import { VIDEOS, SITE, GROUPS, byId } from '../src/content/index.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const L = (o, tag = 'span', cls = '') => typeof o === 'string' ? o
@@ -53,8 +53,17 @@ function head({ title, desc, path, image = '/img/og_home.jpg', entry }) {
 }
 
 function nav(active) {
-  const items = [['home', '/', T.home], ...VIDEOS.map(v => [v.id, v.path, v.nav])];
-  const a = items.map(([id, href, lbl]) => `<a href="${href}"${id === active ? ' class="on" aria-current="page"' : ''}><bdi>${L(lbl)}</bdi></a>`).join('');
+  const cur = id => id === active ? ' class="on" aria-current="page"' : '';
+  const soonTag = L({ en: 'soon', ar: 'قريبًا' });
+  const items = g => [
+    ...g.videos.map(id => byId[id]).map(v => `<a href="${v.path}"${cur(v.id)}><bdi>${L(v.nav)}</bdi></a>`),
+    ...(g.soon || []).map(t => `<span class="soon" aria-disabled="true"><bdi>${L(t)}</bdi><small class="mono">${soonTag}</small></span>`),
+  ].join('');
+  const caret = '<svg class="caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  const a = `<a href="/"${cur('home')}><bdi>${L(T.home)}</bdi></a>` + GROUPS.map(g =>
+    `<div class="dd${g.videos.includes(active) ? ' on' : ''}"><button type="button" class="ddbtn" aria-haspopup="true" aria-expanded="false"><bdi>${L(g.label)}</bdi>${caret}</button><div class="ddmenu">${items(g)}</div></div>`).join('');
+  const d = `<a href="/"${cur('home')}>${L(T.home)}</a>` + GROUPS.map(g =>
+    `<div class="dgrp mono">${L(g.label)}</div>${items(g)}`).join('');
   return `<header class="nav">
  <a class="brand" href="/"><img src="/img/avatar.webp" alt="" width="40" height="40"><span>${SITE.name}</span></a>
  <nav class="links" aria-label="Main">${a}</nav>
@@ -65,7 +74,7 @@ function nav(active) {
   <button class="iconbtn menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">${ICON.dots}</button>
  </div>
 </header>
-<nav class="drawer" id="drawer" aria-label="Mobile">${a}<a href="/stats/"${active === 'stats' ? ' class="on"' : ''}>${L(T.stats)}</a></nav>`;
+<nav class="drawer" id="drawer" aria-label="Mobile">${d}<a href="/stats/"${active === 'stats' ? ' class="on"' : ''}>${L(T.stats)}</a></nav>`;
 }
 
 const foot = `<footer class="foot">

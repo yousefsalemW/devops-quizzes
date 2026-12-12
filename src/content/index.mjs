@@ -3,6 +3,11 @@ import whydevops from './whydevops.mjs';
 // Add a new video: import it and append it here. Pages, nav, quiz and stats pick it up automatically.
 export const VIDEOS = [mindset, whydevops];
 export const byId = Object.fromEntries(VIDEOS.map(v => [v.id, v]));
+// Top-nav groups. Put each video id in one group; `soon` lists videos not on the site yet.
+export const GROUPS = [
+  { id: 'devops', label: { en: 'DevOps Learning', ar: 'تعلّم DevOps' }, videos: ['mindset', 'whydevops'] },
+  { id: 'work', label: { en: 'Work Mindset', ar: 'عقلية الشغل' }, videos: [], soon: [{ en: 'WIN WIN', ar: 'WIN WIN' }] },
+];
 export const SITE = {
   name: 'Yousef A Salem',
   url: 'https://yousefsalem-devops.web.app',

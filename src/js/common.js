@@ -36,6 +36,12 @@ function initChrome() {
   document.addEventListener('pointerover', e => { const t = e.target.closest?.(sel); if (t && t !== hovered && e.pointerType === 'mouse' && !t.classList.contains('sp')) { hovered = t; sfx.hover(); } if (!t) hovered = null; });
   document.addEventListener('click', e => { const t = e.target.closest?.('a,button'); if (t && !t.closest('#soundBtn,#themeBtn,.seg,.opt,.tfbtns,.sp,#enter')) sfx.click(); });
   setLang(lang());
+  // nav dropdowns: hover/focus open them on desktop; a click toggles them for touch screens
+  document.addEventListener('click', e => {
+    const b = e.target.closest?.('.ddbtn'); const dd = b?.parentElement;
+    document.querySelectorAll('.dd.open').forEach(x => { if (x !== dd || e.target.closest('.ddmenu')) { x.classList.remove('open'); x.querySelector('.ddbtn')?.setAttribute('aria-expanded', 'false'); } });
+    if (b) { const open = dd.classList.toggle('open'); b.setAttribute('aria-expanded', String(open)); }
+  });
   const btn = document.getElementById('menuBtn'), dr = document.getElementById('drawer');
   btn?.addEventListener('click', e => {
     e.stopPropagation(); const open = dr.classList.toggle('open'); btn.setAttribute('aria-expanded', open); if (open) sfx.open();
