@@ -8,24 +8,24 @@
 @font-face{font-family:Plex;src:url(/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2) format('woff2');font-weight:600;font-display:swap}
 @font-face{font-family:Plex;src:url(/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2) format('woff2');font-weight:700 900;font-display:swap}
 
-/* ============ Palette: 60·30·10 — Sand (60) · Slate (30) · Teal (10) ============ */
+/* ============ Palette: 60·30·10 — Sand (60) · Ink #1F2427 (30, the one dark colour everywhere) · Teal (10) ============ */
 :root,[data-theme=light]{
   --bg:#EDE6DA;--bg2:#E2D9CA;--surface:#F6F1E9;--raised:#FFFFFF;--line:#D8CDBB;--line2:#BFB29E;
-  --text:#2F3A40;--muted:#5A666C;--faint:#8D958F;
+  --text:#1F2427;--muted:#55606A;--faint:#8D958F;
   --gold:#13857D;--gold-fill:#1FA39A;--gold-soft:#CDEBE7;--on-gold:#FFFFFF;
-  --orange:#13857D;--orange-soft:#CDEBE7;--navy:#2F3A40;--navy-soft:#E2D9CA;
+  --orange:#13857D;--orange-soft:#CDEBE7;--navy:#1F2427;--navy-soft:#E2D9CA;
   --ok:#2E8B57;--ok-soft:#D8EEDF;--bad:#C4473A;--bad-soft:#F4DCD7;
-  --slate:#2F3A40;--on-slate:#FFFFFF;
+  --slate:#1F2427;--on-slate:#FFFFFF;
   --shadow:none;--shadow-lg:none;
   --pic:#E2D9CA;color-scheme:light;
 }
 [data-theme=dark]{
-  --bg:#20282C;--bg2:#252E33;--surface:#29333A;--raised:#303B42;--line:#36424A;--line2:#4A5760;
+  --bg:#1F2427;--bg2:#252B2F;--surface:#2A3136;--raised:#31393F;--line:#384147;--line2:#4B565D;
   --text:#EDE6DA;--muted:#B4B0A6;--faint:#7E8A8F;
   --gold:#3CC2B8;--gold-fill:#1FA39A;--gold-soft:#1E3F3E;--on-gold:#FFFFFF;
   --orange:#3CC2B8;--orange-soft:#1E3F3E;--navy:#EDE6DA;--navy-soft:#29333A;
   --ok:#5DBB86;--ok-soft:#183324;--bad:#E06A52;--bad-soft:#3A1C16;
-  --slate:#EDE6DA;--on-slate:#2F3A40;
+  --slate:#EDE6DA;--on-slate:#1F2427;
   --shadow:none;--shadow-lg:none;
   --pic:#29333A;color-scheme:dark;
 }
@@ -517,7 +517,7 @@ html[lang=ar] .drawer .dgrp{font-family:Plex;font-size:15px}
 .drawer .dgrp+a+a,.drawer .dgrp~.soon{border-bottom:1px solid var(--line);border-radius:0 0 10px 10px}
 .drawer a.on{box-shadow:inset 3px 0 0 var(--gold-fill)}
 .drawer a[href="/stats/"]{margin-top:10px}
-[data-theme=dark] .sp img[src$="/github.webp"]{background:#2F3A40;border-radius:50%;padding:3px}
+[data-theme=dark] .sp img[src$="/github.webp"]{background:#1F2427;border-radius:50%;padding:3px}
 .rh h2,.key h4{font-family:Brico;font-style:normal;font-weight:760;letter-spacing:-.03em}
 .no{font-family:Brico;font-weight:700}
 html[lang=ar] .rh h2,html[lang=ar] .key h4{font-family:Plex!important}
