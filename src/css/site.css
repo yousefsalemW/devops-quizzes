@@ -8,26 +8,26 @@
 @font-face{font-family:Plex;src:url(/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2) format('woff2');font-weight:600;font-display:swap}
 @font-face{font-family:Plex;src:url(/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2) format('woff2');font-weight:700 900;font-display:swap}
 
-/* ============ Palette: warm analogous (espresso·orange·amber) + one cool complement (navy). 60·30·10 ============ */
+/* ============ Palette: 60·30·10 — Sand (60) · Slate (30) · Teal (10) ============ */
 :root,[data-theme=light]{
-  --bg:#F6F0E6;--bg2:#EFE6D7;--surface:#FFFCF6;--raised:#FFFFFF;--line:#E4D7C3;--line2:#D6C5AC;
-  --text:#2A1D15;--muted:#78644F;--faint:#A8957F;
-  --gold:#B57D16;--gold-fill:#E9B44C;--gold-soft:#F6E3B8;--on-gold:#2A1D15;
-  --orange:#D9651E;--orange-soft:#F8DCC6;--navy:#1F4E6B;--navy-soft:#DCE8EF;
-  --ok:#3E8F62;--ok-soft:#DDEFE3;--bad:#C8503A;--bad-soft:#F6DDD6;
-  --shadow:0 1px 0 rgba(255,255,255,.7) inset,0 10px 30px -12px rgba(74,48,26,.28);
-  --shadow-lg:0 24px 60px -24px rgba(74,48,26,.45);
-  --pic:#EFE3CF;color-scheme:light;
+  --bg:#EDE6DA;--bg2:#E2D9CA;--surface:#F6F1E9;--raised:#FFFFFF;--line:#D8CDBB;--line2:#BFB29E;
+  --text:#2F3A40;--muted:#5A666C;--faint:#8D958F;
+  --gold:#13857D;--gold-fill:#1FA39A;--gold-soft:#CDEBE7;--on-gold:#FFFFFF;
+  --orange:#13857D;--orange-soft:#CDEBE7;--navy:#2F3A40;--navy-soft:#E2D9CA;
+  --ok:#2E8B57;--ok-soft:#D8EEDF;--bad:#C4473A;--bad-soft:#F4DCD7;
+  --slate:#2F3A40;--on-slate:#FFFFFF;
+  --shadow:none;--shadow-lg:none;
+  --pic:#E2D9CA;color-scheme:light;
 }
 [data-theme=dark]{
-  --bg:#15100C;--bg2:#1B1410;--surface:#1F1712;--raised:#271D16;--line:#33271E;--line2:#43342A;
-  --text:#F2E9DC;--muted:#B3A08B;--faint:#7E6D5C;
-  --gold:#E9B44C;--gold-fill:#E9B44C;--gold-soft:#3A2C17;--on-gold:#1E150F;
-  --orange:#F08A3C;--orange-soft:#3B2416;--navy:#8DBAD6;--navy-soft:#1A2A35;
+  --bg:#20282C;--bg2:#252E33;--surface:#29333A;--raised:#303B42;--line:#36424A;--line2:#4A5760;
+  --text:#EDE6DA;--muted:#B4B0A6;--faint:#7E8A8F;
+  --gold:#3CC2B8;--gold-fill:#1FA39A;--gold-soft:#1E3F3E;--on-gold:#FFFFFF;
+  --orange:#3CC2B8;--orange-soft:#1E3F3E;--navy:#EDE6DA;--navy-soft:#29333A;
   --ok:#5DBB86;--ok-soft:#183324;--bad:#E06A52;--bad-soft:#3A1C16;
-  --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 14px 34px -14px rgba(0,0,0,.7);
-  --shadow-lg:0 30px 70px -26px rgba(0,0,0,.85);
-  --pic:#2A1F17;color-scheme:dark;
+  --slate:#EDE6DA;--on-slate:#2F3A40;
+  --shadow:none;--shadow-lg:none;
+  --pic:#29333A;color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;overflow-x:clip}
@@ -490,3 +490,35 @@ html[dir=rtl] .conn.sol .node:nth-child(odd)::before{content:'←'}
 @keyframes luckDrop{0%{opacity:0;transform:translateY(-70px) scale(.9)}60%{opacity:1;transform:translateY(6px) scale(1.04,.94)}100%{opacity:1;transform:none}}
 @media (max-width:700px){.introrow{flex-direction:column-reverse;gap:0}.introimg{height:min(62vh,600px)}}
 .foot a,.ptop .back,.ytlink{display:inline-flex;align-items:center;min-height:40px;padding:4px 2px}
+
+/* ============ Design v2 (Dec 2026): flat, no AI-looking glow / italic accent / grain ============ */
+body::before{display:none}
+.hero h1 em,.vh1 em{font-family:Brico;font-style:normal;font-weight:760;letter-spacing:-.035em;color:var(--gold)}
+.ul svg{display:none}
+.q{font-family:DMS;font-style:normal;font-size:19px;color:var(--text)}
+.btn,.btn:hover{box-shadow:none;transform:none}
+.btn:hover{filter:brightness(1.06)}
+.vid:hover .frame,.vid:focus-visible .frame{box-shadow:0 0 0 3px var(--gold-fill)}
+.vid .play{box-shadow:none}
+.game{border-width:1.5px}
+@keyframes burst{0%{box-shadow:0 0 0 0 rgba(31,163,154,.7);opacity:1;transform:translate(-50%,-50%) scale(.3)}100%{box-shadow:0 0 0 40px rgba(31,163,154,0);opacity:0;transform:translate(-50%,-50%) scale(1)}}
+.spark{box-shadow:none;background:var(--gold-fill)}
+.sp{background:var(--slate);color:var(--on-slate);border-color:var(--slate)}
+.sp:hover,.sp:focus-visible{background:var(--slate);border-color:var(--gold-fill);transform:scale(1.04)}
+.sp .go{color:var(--gold-fill)}
+[data-theme=light] .sp img[src$="/x.webp"]{filter:invert(1)}
+.seg button.on{background:var(--slate);color:var(--on-slate)}
+.lvn.done .dot{background:var(--gold-fill);border-color:var(--gold)}
+/* mobile menu: each group is a card with a teal title strip */
+.drawer{min-width:270px;gap:0;padding:10px}
+.drawer .dgrp{font-family:Brico;text-transform:none;letter-spacing:0;font-size:15px;font-weight:800;color:#fff;background:var(--gold-fill);border-radius:10px 10px 0 0;padding:9px 14px;margin-top:10px}
+html[lang=ar] .drawer .dgrp{font-family:Plex;font-size:15px}
+.drawer .dgrp~a:not([href="/stats/"]),.drawer .dgrp~.soon{background:var(--surface);border-inline:1px solid var(--line);border-radius:0}
+.drawer .dgrp+a+a,.drawer .dgrp~.soon{border-bottom:1px solid var(--line);border-radius:0 0 10px 10px}
+.drawer a.on{box-shadow:inset 3px 0 0 var(--gold-fill)}
+.drawer a[href="/stats/"]{margin-top:10px}
+[data-theme=dark] .sp img[src$="/github.webp"]{background:#2F3A40;border-radius:50%;padding:3px}
+.rh h2,.key h4{font-family:Brico;font-style:normal;font-weight:760;letter-spacing:-.03em}
+.no{font-family:Brico;font-weight:700}
+html[lang=ar] .rh h2,html[lang=ar] .key h4{font-family:Plex!important}
+[data-theme=dark] .sp img[src*="/x."]{filter:none}

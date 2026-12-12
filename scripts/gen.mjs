@@ -41,7 +41,7 @@ function head({ title, desc, path, image = '/img/og_home.jpg', entry }) {
 <meta property="og:url" content="${SITE.url}${path}"><meta property="og:image" content="${SITE.url}${image}">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#15100C">
+<meta name="theme-color" content="#20282C">
 <link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
