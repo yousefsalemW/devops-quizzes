@@ -522,3 +522,5 @@ html[lang=ar] .drawer .dgrp{font-family:Plex;font-size:15px}
 .no{font-family:Brico;font-weight:700}
 html[lang=ar] .rh h2,html[lang=ar] .key h4{font-family:Plex!important}
 [data-theme=dark] .sp img[src*="/x."]{filter:none}
+/* stage name under the moving product, so each 3D object reads as Plan / Code / Build ... */
+.plab{position:absolute;left:50%;top:100%;transform:translate(-50%,-30%);padding:4px 10px;border-radius:8px;background:var(--slate);color:var(--on-slate);font-size:clamp(10px,1.1vw,13px);font-weight:700;letter-spacing:.06em;white-space:nowrap;pointer-events:none}

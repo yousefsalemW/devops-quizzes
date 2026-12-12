@@ -77,6 +77,7 @@ function setStage(s, fx) {
   const prev = stage; stage = s;
   stepsEl.forEach((el, i) => { el.className = i < s ? 'd' : i === s ? 'c' : ''; });
   stageTxt.textContent = `STAGE ${s + 1}/8 · ${NAMES[s]}`;
+  const pl = document.getElementById('plab'); if (pl) pl.textContent = NAMES[s];
   okPill.textContent = OK[s]; okPill.classList.toggle('show', !!OK[s]);
   if (!fx) { img.src = `/img/p${s}.webp`; return; }
   img.classList.add('out');
