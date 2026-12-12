@@ -12,7 +12,7 @@ export default {
   title: { en: 'Your success is <em>not a threat</em>', ar: 'نجاحك <em>مش تهديد</em> ليا' },
   lead: {
     en: 'Play it Win-Win at work: you win and I win too. The way of thinking that builds teams where everyone succeeds.',
-    ar: 'العبها Win-Win في الشغل: إنت تكسب وأنا كمان أكسب. طريقة التفكير اللي بتبني فرق كل اللي فيها بينجح.',
+    ar: 'العبها Win-Win في الشغل: إنت تكسب وأنا كمان أكسب. دي طريقة التفكير اللي بتخلّي الفريق كله ينجح.',
   },
   seo: {
     title: 'Win-Win Mindset at work — review & quiz | Yousef A Salem',
@@ -70,7 +70,7 @@ export default {
           options: { en: ['Win-Win', 'Win-Lose', 'Lose-Lose', 'solo'], ar: ['Win-Win', 'Win-Lose', 'Lose-Lose', 'لوحدك'] }, answer: 0 },
         { type: 'sort', t: 1, q: { en: 'Win-Win or Win-Lose?', ar: 'Win-Win ولا Win-Lose؟' },
           buckets: { en: ['Win-Win', 'Win-Lose'], ar: ['Win-Win', 'Win-Lose'] },
-          items: [{ en: 'Both of us reach our goals', ar: 'الاتنين نوصل لأهدافنا', b: 0 }, { en: 'We split the credit fairly', ar: 'بنقسم الـ credit بالعدل', b: 0 }, { en: 'I win only if you fail', ar: 'أكسب بس لو إنت فشلت', b: 1 }, { en: 'I take all the credit', ar: 'آخد الـ credit كله لنفسي', b: 1 }] },
+          items: [{ en: 'Both of us reach our goals', ar: 'إحنا الاتنين بنوصل لأهدافنا', b: 0 }, { en: 'We split the credit fairly', ar: 'بنقسم الـ credit بالعدل', b: 0 }, { en: 'I win only if you fail', ar: 'أكسب بس لو إنت فشلت', b: 1 }, { en: 'I take all the credit', ar: 'آخد الـ credit كله لنفسي', b: 1 }] },
       ],
     },
     {
@@ -80,12 +80,12 @@ export default {
         { type: 'fill', t: 5, q: { en: 'He doesn’t see your success as a ___ to his own.', ar: 'مش شايف إن نجاحك ___ لنجاحه.' },
           options: { en: ['threat', 'gift', 'goal', 'lesson'], ar: ['تهديد', 'هدية', 'هدف', 'درس'] }, answer: 0 },
         { type: 'choice', t: 5, q: { en: 'Your teammate gets praised for a great release. The Win-Win reaction?', ar: 'زميلك اتشكر على release ممتاز. رد الفعل الـ Win-Win؟' },
-          options: { en: ['Congratulate him and learn from what worked', 'Point out his small mistakes', 'Keep quiet and feel threatened', 'Say you could have done it better'], ar: ['تباركله وتتعلم من اللي نجح', 'تطلّع غلطاته الصغيرة', 'تسكت وتحس إنه تهديد ليك', 'تقول إنك كنت هتعملها أحسن'] }, answer: 0 },
+          options: { en: ['Congratulate him and learn from what worked', 'Point out his small mistakes', 'Keep quiet and feel threatened', 'Say you could have done it better'], ar: ['تباركله وتتعلم من اللي نجح', 'تدوّر على غلطاته الصغيرة', 'تسكت وتحس إنه تهديد ليك', 'تقول إنك كنت هتعملها أحسن'] }, answer: 0 },
         { type: 'connect', t: 5, q: { en: 'Connect each thought to the mindset behind it.', ar: 'وصّل كل فكرة بالعقلية اللي وراها.' },
           left: { en: ['“Her success helps the whole team.”', '“If he grows, I fall behind.”'], ar: ['«نجاحها بيفيد الفريق كله.»', '«لو هو كبر، أنا هتأخر.»'] },
           right: { en: ['Win-Win', 'Win-Lose'], ar: ['Win-Win', 'Win-Lose'] } },
         { type: 'choice', t: 5, q: { en: 'Why isn’t a colleague’s success a threat to yours?', ar: 'ليه نجاح زميلك مش تهديد لنجاحك؟' },
-          options: { en: ['Success isn’t a fixed pie: you can both grow', 'Because only managers can succeed', 'Because success doesn’t matter at work', 'Because he will leave soon'], ar: ['النجاح مش تورتة محدودة: الاتنين ممكن تكبروا', 'عشان المديرين بس اللي بينجحوا', 'عشان النجاح مش مهم في الشغل', 'عشان هو هيمشي قريب'] }, answer: 0 },
+          options: { en: ['Success isn’t limited: you can both succeed', 'Because only managers can succeed', 'Because success doesn’t matter at work', 'Because he will leave soon'], ar: ['النجاح مش حاجة محدودة: ممكن إنتوا الاتنين تنجحوا', 'عشان المديرين بس اللي بينجحوا', 'عشان النجاح مش مهم في الشغل', 'عشان هو هيمشي قريب'] }, answer: 0 },
       ],
     },
     {
@@ -98,14 +98,14 @@ export default {
           buckets: { en: ['Wants good for others', 'Only thinks of himself'], ar: ['بيحب الخير لغيره', 'بيفكر في نفسه بس'] },
           items: [{ en: 'Shares what he knows', ar: 'بيشارك اللي يعرفه', b: 0 }, { en: 'Helps a teammate who is stuck', ar: 'بيساعد زميل واقف في مشكلة', b: 0 }, { en: 'Hides useful information', ar: 'بيخبّي معلومة مفيدة', b: 1 }, { en: 'Takes credit for others’ work', ar: 'بياخد credit شغل غيره', b: 1 }] },
         { type: 'choice', t: 7, q: { en: 'A new colleague asks how the deploy works. You…', ar: 'زميل جديد سألك الـ deploy بيشتغل إزاي. إنت…' },
-          options: { en: ['Explain it and point him to good docs', 'Say “figure it out yourself”', 'Give a wrong answer on purpose', 'Ignore the question'], ar: ['تشرحله وتوجّهه لـ docs كويسة', 'تقوله «اتصرف لوحدك»', 'تديله إجابة غلط بقصد', 'تتجاهل السؤال'] }, answer: 0 },
+          options: { en: ['Explain it and point him to good docs', 'Say “figure it out yourself”', 'Give a wrong answer on purpose', 'Ignore the question'], ar: ['تشرحله وتوجّهه لـ docs كويسة', 'تقوله «اتصرف لوحدك»', 'تقوله حاجة غلط عن قصد', 'تتجاهل السؤال'] }, answer: 0 },
       ],
     },
     {
       id: 'w4', title: { en: 'The environment', ar: 'البيئة' }, ask: 4,
       pool: [
         { type: 'choice', t: 9, q: { en: 'What does the Win-Win way of thinking create?', ar: 'طريقة تفكير الـ Win-Win بتخلق إيه؟' },
-          options: { en: ['The environment where success happens', 'More competition between teammates', 'Longer meetings', 'A new management title'], ar: ['البيئة اللي بتحقق النجاح', 'منافسة أكتر بين الزملاء', 'اجتماعات أطول', 'لقب إداري جديد'] }, answer: 0 },
+          options: { en: ['The environment where success happens', 'More competition between teammates', 'Longer meetings', 'A new management title'], ar: ['البيئة اللي بتحقق النجاح', 'منافسة أكتر بين الزملاء', 'اجتماعات أطول', 'منصب جديد'] }, answer: 0 },
         { type: 'tf', t: 13, q: { en: 'Win-Win is just another new management concept.', ar: 'الـ Win-Win مجرد مفهوم إداري جديد.' }, answer: false },
         { type: 'order', t: 9, q: { en: 'Put the chain in order.', ar: 'رتّب السلسلة.' },
           items: { en: ['Think Win-Win', 'Help each other succeed', 'A healthy team environment', 'Everyone succeeds'], ar: ['تفكّر Win-Win', 'تساعدوا بعض تنجحوا', 'بيئة فريق صحية', 'الكل بينجح'] } },
