@@ -538,8 +538,7 @@ html[lang=ar] .rh h2,html[lang=ar] .key h4{font-family:Plex!important}
 @media (prefers-reduced-motion:reduce){.tx .cur{animation:none}}
 /* keep the character + socials full size beside the taller left column (as in the original layout) */
 @media (min-width:1101px){
-  .side{position:sticky;top:72px;align-self:start;height:calc(100vh - 72px);min-height:640px}
-  .side .me{margin-bottom:0;height:min(860px,calc(100vh - 100px))}
+  .side{position:sticky;top:112px;align-self:start;height:calc(100vh - 152px);min-height:640px}
 }
 .tx{min-height:250px}
 /* the run button must be impossible to miss */
