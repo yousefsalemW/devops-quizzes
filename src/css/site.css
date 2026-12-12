@@ -524,3 +524,15 @@ html[lang=ar] .rh h2,html[lang=ar] .key h4{font-family:Plex!important}
 [data-theme=dark] .sp img[src*="/x."]{filter:none}
 /* stage name under the moving product, so each 3D object reads as Plan / Code / Build ... */
 .plab{position:absolute;left:50%;top:100%;transform:translate(-50%,-30%);padding:4px 10px;border-radius:8px;background:var(--slate);color:var(--on-slate);font-size:clamp(10px,1.1vw,13px);font-weight:700;letter-spacing:.06em;white-space:nowrap;pointer-events:none}
+/* stage terminal under the lifecycle */
+.tx{margin:0 18px 18px;background:#1F2427;border-radius:6px;padding:16px 18px;font-family:JBM,monospace;font-size:13.5px;line-height:1.7;color:#D9D6CF;min-height:300px;text-align:left}
+[data-theme=dark] .tx{border:1px solid #384147}
+.tx pre{margin:0;white-space:pre-wrap;font:inherit}
+.tx .c{color:#8C979D}.tx u{text-decoration:none;color:#7FB6E8}.tx g{color:#4CC38A}
+.tx .cur{display:inline-block;width:8px;height:16px;background:#D9D6CF;vertical-align:-3px;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.tb1{margin-top:12px;font-family:JBM,monospace;font-size:13px;padding:8px 14px;border-radius:4px;background:transparent;color:#D9D6CF;border:1px solid #4B565D;cursor:pointer}
+.tb1:hover{border-color:#1FA39A;color:#fff}
+.game .hint{position:static;justify-content:flex-end;padding:0 18px 10px}
+@media (max-width:620px){.tx{margin:0 12px 12px;font-size:12px;padding:14px;min-height:340px}}
+@media (prefers-reduced-motion:reduce){.tx .cur{animation:none}}

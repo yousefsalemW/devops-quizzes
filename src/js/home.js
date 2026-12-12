@@ -78,6 +78,7 @@ function setStage(s, fx) {
   stepsEl.forEach((el, i) => { el.className = i < s ? 'd' : i === s ? 'c' : ''; });
   stageTxt.textContent = `STAGE ${s + 1}/8 · ${NAMES[s]}`;
   const pl = document.getElementById('plab'); if (pl) pl.textContent = NAMES[s];
+  if (s !== txStage) txShow(s);
   okPill.textContent = OK[s]; okPill.classList.toggle('show', !!OK[s]);
   if (!fx) { img.src = `/img/p${s}.webp`; return; }
   img.classList.add('out');
@@ -87,6 +88,84 @@ function setStage(s, fx) {
   showToast(tr(MSG[s]));
   if (prev === 7 && s === 0) { loops++; stats.shipLoop(); sfx.shipped(); showToast(tr({ en: `Shipped! Loop ${loops + 1} → v1.${loops}`, ar: `اتشحن! اللفة ${loops + 1} ← v1.${loops}` })); }
 }
+
+/* ---------- stage terminal: explains each stage like a real shell session ---------- */
+const TERM = [
+  { d: { en: 'Decide what to build and split it into small tasks.', ar: 'بنحدد هنبني إيه ونقسمه لمهام صغيرة.' }, eg: 'Jira, GitHub Issues, Trello',
+    cmd: 'gh issue list --milestone v1.0', steps: ['#12  login page', '#13  reset password', '#14  profile settings'], list: true,
+    ok: '3 tasks planned for v1.0', next: { en: 'CODE · write the code for the first task', ar: 'CODE · نكتب كود أول مهمة' } },
+  { d: { en: 'Write the code and save every change in version control.', ar: 'بنكتب الكود ونحفظ كل تغيير في الـ version control.' }, eg: 'Git, GitHub, GitLab',
+    cmd: 'git commit -m "add login page" && git push', steps: ['staging changes', 'commit a1b2c3d', 'push to origin/feature-login'],
+    ok: 'code pushed, pull request opened', next: { en: 'BUILD · turn the code into something that runs', ar: 'BUILD · نحوّل الكود لحاجة تشتغل' } },
+  { d: { en: 'Turn your source code into something that can run: a package, a binary, or a container image.', ar: 'بنحوّل الكود لحاجة تشتغل: package أو binary أو container image.' }, eg: 'Maven, Gradle, npm, Docker',
+    cmd: 'make build', steps: ['compiling source', 'resolving dependencies', 'packaging'],
+    ok: 'build succeeded → my-app:1.0', next: { en: 'TEST · check it works before anyone uses it', ar: 'TEST · نتأكد إنه شغال قبل ما حد يستخدمه' } },
+  { d: { en: 'Run automated checks so bugs are caught before users see them.', ar: 'بنشغّل اختبارات أوتوماتيك عشان نمسك الـ bugs قبل المستخدم.' }, eg: 'JUnit, pytest, SonarQube',
+    cmd: 'make test', steps: ['unit tests       42 passed', 'integration      8 passed', 'code quality     grade A'],
+    ok: 'all checks passed', next: { en: 'RELEASE · give this version a number and store it', ar: 'RELEASE · نديله رقم إصدار ونخزّنه' } },
+  { d: { en: 'Mark a tested version as ready and store it so it can be shipped any time.', ar: 'بنعلّم النسخة المتختبرة إنها جاهزة ونخزّنها عشان تتشحن في أي وقت.' }, eg: 'GitHub Releases, Nexus, Artifactory',
+    cmd: 'git tag v1.0.0 && git push --tags', steps: ['changelog generated', 'artifact stored  my-app:1.0.0', 'release notes published'],
+    ok: 'v1.0.0 is ready to ship', next: { en: 'DEPLOY · put it in front of real users', ar: 'DEPLOY · نوصّله للمستخدمين الحقيقيين' } },
+  { d: { en: 'Roll the new version out to the servers users actually reach, with no downtime.', ar: 'بننزّل النسخة الجديدة على السيرفرات اللي المستخدمين بيوصلولها، من غير ما الخدمة تقف.' }, eg: 'Kubernetes, Argo CD, Ansible',
+    cmd: 'make deploy ENV=production', steps: ['pulling my-app:1.0.0', 'rolling update   3/3 ready', 'health check     ok'],
+    ok: 'live on production', next: { en: 'OPERATE · keep it running for everyone', ar: 'OPERATE · نخليه شغال للكل' } },
+  { d: { en: 'Keep the system healthy: scale with traffic, apply changes, take backups.', ar: 'بنحافظ على السيستم: نكبّره مع الزحمة، نطبّق تغييرات، وناخد backups.' }, eg: 'Terraform, Ansible, Kubernetes',
+    cmd: 'make scale REPLICAS=5', steps: ['traffic rising   scaling 3 → 5', 'config updated', 'nightly backup   done'],
+    ok: 'running smoothly for all users', next: { en: 'MONITOR · watch how it behaves', ar: 'MONITOR · نراقب بيشتغل إزاي' } },
+  { d: { en: 'Watch metrics and logs, get alerts, and feed what you learn back into planning.', ar: 'بنراقب الأرقام والـ logs، ونستقبل alerts، ونرجّع اللي اتعلمناه للتخطيط.' }, eg: 'Prometheus, Grafana, Datadog',
+    cmd: 'make status', steps: ['uptime           99.9%', 'latency p95      42 ms', 'error rate       0.1%'],
+    ok: 'healthy · feedback goes back to PLAN', next: { en: 'PLAN · the loop starts again', ar: 'PLAN · اللفة بتبدأ من تاني' } },
+];
+const txPre = document.getElementById('txPre'), txBtn = document.getElementById('txBtn');
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const PROMPT = 'yousef@devops:<u>~/my-app</u>$ ';
+let txTok = 0, txStage = -1, txState = 'idle';
+const leader = t => t + ' ' + '.'.repeat(Math.max(3, 26 - t.length)) + ' ';
+function txHead(s) {
+  const t = TERM[s];
+  return `<span class="c"># stage ${s + 1}/8 · ${NAMES[s]}</span>\n<span class="c"># ${esc(tr(t.d))}</span>\n<span class="c"># e.g. ${esc(t.eg)}</span>\n\n`;
+}
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function txShow(s) {
+  const tok = ++txTok; txStage = s; txState = 'typing'; txBtn.hidden = true;
+  const t = TERM[s], h = txHead(s);
+  if (RM) { txPre.innerHTML = h + PROMPT + esc(t.cmd); }
+  else {
+    for (let i = 0; i <= t.cmd.length; i++) {
+      if (tok !== txTok || sig.aborted) return;
+      txPre.innerHTML = h + PROMPT + esc(t.cmd.slice(0, i)) + '<span class="cur"></span>';
+      await wait(i === 0 ? 250 : 28);
+    }
+  }
+  txPre.innerHTML = h + PROMPT + esc(t.cmd) + '<span class="cur"></span>';
+  txState = 'ready'; txBtn.textContent = 'run ▸'; txBtn.hidden = false;
+}
+async function txRun() {
+  const tok = ++txTok, s = txStage, t = TERM[s]; txState = 'running'; txBtn.hidden = true; sfx.click?.();
+  let out = txHead(s) + PROMPT + esc(t.cmd) + '\n';
+  for (const st of t.steps) {
+    if (t.list) { out += '  ' + esc(st) + '\n'; txPre.innerHTML = out; await wait(RM ? 0 : 260); continue; }
+    txPre.innerHTML = out + '  ' + esc(leader(st)) + '<span class="cur"></span>';
+    await wait(RM ? 0 : 520); if (tok !== txTok || sig.aborted) return;
+    out += '  ' + esc(leader(st)) + '<g>done</g>\n'; txPre.innerHTML = out;
+  }
+  if (tok !== txTok || sig.aborted) return;
+  out += `\n<g>✓ ${esc(t.ok)}</g>\n\n<span class="c"># next: ${esc(tr(t.next))}</span>`;
+  txPre.innerHTML = out; txState = 'done'; txBtn.textContent = 'next stage ▸'; txBtn.hidden = false;
+}
+function txNext() {
+  const s = stage, cur = k % N, base = k - cur;
+  let target = s < 7 ? base + LIFE.stages[s + 1] + 8 : base + N + START;
+  if (target <= k) target += N;
+  k = target; maxK = Math.max(maxK, k); place();
+}
+txBtn.addEventListener('click', () => { if (txState === 'ready') txRun(); else if (txState === 'done') txNext(); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || txBtn.hidden || e.target.closest?.('input,textarea,button,a')) return;
+  const r = document.getElementById('tx').getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+  e.preventDefault(); txBtn.click();
+}, { signal: sig });
 let tt; function showToast(t) { toast.textContent = t; toast.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('show'), 1800); }
 function spark(x, y) {
   for (let i = 0; i < 3; i++) {
@@ -124,7 +203,7 @@ prod.addEventListener('keydown', e => {
   const step = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 6 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -6 : 0;
   if (!step) return; e.preventDefault(); k = Math.max(START, k + step); maxK = Math.max(maxK, k); place();
 });
-document.addEventListener('langchange', () => { stageTxt.textContent = `STAGE ${stage + 1}/8 · ${NAMES[stage]}`; }, { signal: sig });
+document.addEventListener('langchange', () => { stageTxt.textContent = `STAGE ${stage + 1}/8 · ${NAMES[stage]}`; txStage = -1; txShow(stage); }, { signal: sig });
 setStage(0, false); place();
 
 /* ---------- live numbers under the game ---------- */

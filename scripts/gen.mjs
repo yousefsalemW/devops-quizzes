@@ -115,6 +115,7 @@ out('index.html', head({ title: `${SITE.name} — learn DevOps by playing`, desc
     <div class="toast" id="toast"></div>
    </div>
    <div class="hint mono">${ICON.hand}${L({ en: 'drag the box', ar: 'اسحب الصندوق' })}</div>
+   <div class="tx" id="tx" dir="ltr" aria-live="polite"><pre id="txPre"></pre><button class="tb1" id="txBtn" type="button" hidden>run ▸</button></div>
   </div>
   <div class="stats-line mono" id="statsLine"></div>
  </section>
