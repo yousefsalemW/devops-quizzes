@@ -536,3 +536,14 @@ html[lang=ar] .rh h2,html[lang=ar] .key h4{font-family:Plex!important}
 .game .hint{position:static;justify-content:flex-end;padding:0 18px 10px}
 @media (max-width:620px){.tx{margin:0 12px 12px;font-size:12px;padding:14px;min-height:340px}}
 @media (prefers-reduced-motion:reduce){.tx .cur{animation:none}}
+/* keep the character + socials full size beside the taller left column (as in the original layout) */
+@media (min-width:1101px){
+  .side{position:sticky;top:72px;align-self:start;height:calc(100vh - 72px);min-height:640px}
+  .side .me{margin-bottom:0;height:min(860px,calc(100vh - 100px))}
+}
+.tx{min-height:250px}
+/* the run button must be impossible to miss */
+.tb1.go{background:var(--gold-fill);border-color:var(--gold-fill);color:#fff;font-weight:700;font-size:15px;padding:10px 20px;animation:runpulse 1.6s ease-in-out infinite}
+.tb1.go:hover{filter:brightness(1.08);color:#fff}
+@keyframes runpulse{0%,100%{box-shadow:0 0 0 0 rgba(31,163,154,.55)}50%{box-shadow:0 0 0 7px rgba(31,163,154,0)}}
+@media (prefers-reduced-motion:reduce){.tb1.go{animation:none}}

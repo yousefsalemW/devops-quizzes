@@ -58,7 +58,7 @@ const board = document.getElementById('board'), prod = document.getElementById('
 const arrow = document.getElementById('arrow'), burst = document.getElementById('burst'), toast = document.getElementById('toast');
 const glow = document.getElementById('trailGlow'), dots = document.getElementById('trailDots');
 const stepsEl = [...document.querySelectorAll('#steps i')], stageTxt = document.getElementById('stageTxt'), okPill = document.getElementById('okPill');
-[...Array(8).keys()].forEach(i => { const im = new Image(); im.src = `/img/p${i}.webp`; });
+[...Array(8).keys()].forEach(i => { const im = new Image(); im.src = `/img/p${i}.webp?v=2`; });
 
 let lastDragSnd = 0, k = START, maxK = START, stage = 0, loops = 0, dragging = false, lastSpark = 0, idleT;
 const pct = p => [p[0] / IW * 100, p[1] / IH * 100];
@@ -80,9 +80,9 @@ function setStage(s, fx) {
   const pl = document.getElementById('plab'); if (pl) pl.textContent = NAMES[s];
   if (s !== txStage) txShow(s);
   okPill.textContent = OK[s]; okPill.classList.toggle('show', !!OK[s]);
-  if (!fx) { img.src = `/img/p${s}.webp`; return; }
+  if (!fx) { img.src = `/img/p${s}.webp?v=2`; return; }
   img.classList.add('out');
-  setTimeout(() => { img.src = `/img/p${s}.webp`; img.classList.remove('out'); img.classList.remove('in'); void img.offsetWidth; img.classList.add('in'); }, 160);
+  setTimeout(() => { img.src = `/img/p${s}.webp?v=2`; img.classList.remove('out'); img.classList.remove('in'); void img.offsetWidth; img.classList.add('in'); }, 160);
   burst.classList.remove('go'); void burst.offsetWidth; burst.classList.add('go');
   if (!(prev === 7 && s === 0)) sfx.stage(s);
   showToast(tr(MSG[s]));
@@ -139,10 +139,10 @@ async function txShow(s) {
     }
   }
   txPre.innerHTML = h + PROMPT + esc(t.cmd) + '<span class="cur"></span>';
-  txState = 'ready'; txBtn.textContent = 'run ▸'; txBtn.hidden = false;
+  txState = 'ready'; txBtn.textContent = '▶  Run'; txBtn.classList.add('go'); txBtn.hidden = false;
 }
 async function txRun() {
-  const tok = ++txTok, s = txStage, t = TERM[s]; txState = 'running'; txBtn.hidden = true; sfx.click?.();
+  const tok = ++txTok, s = txStage, t = TERM[s]; txState = 'running'; txBtn.hidden = true; txBtn.classList.remove('go'); sfx.click?.();
   let out = txHead(s) + PROMPT + esc(t.cmd) + '\n';
   for (const st of t.steps) {
     if (t.list) { out += '  ' + esc(st) + '\n'; txPre.innerHTML = out; await wait(RM ? 0 : 260); continue; }

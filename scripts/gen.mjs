@@ -102,7 +102,7 @@ out('index.html', head({ title: `${SITE.name} — learn DevOps by playing`, desc
    <div class="bar"><span class="mono" style="font-size:13px;color:var(--muted)" id="stageTxt">STAGE 1/8 · PLAN</span><span class="pill-ok mono" id="okPill"></span>
     <div class="steps" id="steps">${'<i></i>'.repeat(8)}</div></div>
    <div class="board" id="board">
-    <img class="lc" src="/img/lifecycle.webp" alt="DevOps lifecycle: Plan, Code, Build, Test, Release, Deploy, Operate, Monitor" width="1836" height="989">
+    <img class="lc" src="/img/lifecycle.webp?v=2" alt="DevOps lifecycle: Plan, Code, Build, Test, Release, Deploy, Operate, Monitor" width="1836" height="989">
     <svg class="fx" id="fx" viewBox="0 0 1836 989" preserveAspectRatio="none" aria-hidden="true">
      <defs><linearGradient id="trg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1836" y2="0"><stop offset="0" stop-color="#1FA39A"/><stop offset="1" stop-color="#5FC9BF"/></linearGradient><filter id="blur"><feGaussianBlur stdDeviation="9"/></filter></defs>
      <path id="trailGlow" d="" stroke="url(#trg)" stroke-width="40" fill="none" stroke-linecap="round" filter="url(#blur)" opacity=".85"/>
@@ -110,8 +110,8 @@ out('index.html', head({ title: `${SITE.name} — learn DevOps by playing`, desc
      <path id="track" d="" fill="none" stroke="none"/>
     </svg>
     <div class="burst" id="burst"></div>
-    <img class="arrow3d" id="arrow" src="/img/arrow.webp" alt="" width="280" height="280">
-    <div class="prod" id="prod" role="slider" tabindex="0" aria-label="Product — drag along the lifecycle" aria-valuemin="1" aria-valuemax="8" aria-valuenow="1"><img src="/img/p0.webp" alt="" width="360" height="360"><span class="plab mono" id="plab" aria-hidden="true"></span></div>
+    <img class="arrow3d" id="arrow" src="/img/arrow.webp?v=2" alt="" width="280" height="280">
+    <div class="prod" id="prod" role="slider" tabindex="0" aria-label="Product — drag along the lifecycle" aria-valuemin="1" aria-valuemax="8" aria-valuenow="1"><img src="/img/p0.webp?v=2" alt="" width="360" height="360"><span class="plab mono" id="plab" aria-hidden="true"></span></div>
     <div class="toast" id="toast"></div>
    </div>
    <div class="hint mono">${ICON.hand}${L({ en: 'drag the box', ar: 'اسحب الصندوق' })}</div>
