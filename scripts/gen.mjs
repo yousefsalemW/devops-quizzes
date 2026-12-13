@@ -65,7 +65,7 @@ function nav(active) {
   const d = `<a href="/"${cur('home')}>${L(T.home)}</a>` + GROUPS.map(g =>
     `<div class="dgrp mono">${L(g.label)}</div>${items(g)}`).join('');
   return `<header class="nav">
- <a class="brand" href="/"><img src="/img/avatar.webp" alt="" width="40" height="40"><span>${SITE.name}</span></a>
+ <a class="brand" href="/"><img src="/img/avatar.webp" alt="" width="40" height="40"><span>${SITE.name}</span><svg class="tux" viewBox="0 0 32 36" width="25" height="28" aria-hidden="true"><g class="tb"><ellipse cx="16" cy="21" rx="10.5" ry="13" fill="#1F2427"/><ellipse cx="16" cy="24" rx="7" ry="9.5" fill="#F4F1EA"/><circle cx="16" cy="9.5" r="7.5" fill="#1F2427"/><ellipse cx="13.2" cy="8.6" rx="2.1" ry="2.6" fill="#fff"/><ellipse cx="18.8" cy="8.6" rx="2.1" ry="2.6" fill="#fff"/><circle cx="13.6" cy="9.2" r="1.05" fill="#1F2427"/><circle cx="18.4" cy="9.2" r="1.05" fill="#1F2427"/><path d="M12.6 12.4q3.4-2.2 6.8 0-3.4 3.2-6.8 0z" fill="#F2B51C"/><path d="M6 33.5q3-3.4 8 0zM18 33.5q5-3.4 8 0z" fill="#F2B51C"/></g><path class="wing" d="M26.2 17q4.6 4 2.4 10.6-2.4-3-3.8-5.6z" fill="#1F2427"/><path d="M5.8 17q-4.6 4-2.4 10.6 2.4-3 3.8-5.6z" fill="#1F2427"/></svg></a>
  <nav class="links" aria-label="Main">${a}</nav>
  <div class="tools">
   <button class="iconbtn" id="soundBtn" aria-label="Sound on / off" aria-pressed="false">${ICON.snd}</button>
@@ -87,7 +87,7 @@ const foot = `<footer class="foot">
 function out(rel, html) { const p = join(ROOT, rel); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, html); console.log('wrote', rel); }
 
 /* ---------------- HOME ---------------- */
-const sp = (list, sm) => list.map(([k, h, url], i) => `<a class="sp${sm ? ' sm' : ''}" style="--i:${i + (sm ? SITE.socials.work.length : 0)}" href="${url}" target="_blank" rel="noopener" data-soc="${k}"><img src="/soc/${k}.webp" alt="" width="30" height="30">${h}<span class="go mono">open ↗</span></a>`).join('');
+const sp = (list, sm) => list.map(([k, h, url], i) => `<a class="sp${sm ? ' sm' : ''}" style="--i:${i + (sm ? SITE.socials.work.length : 0)}" href="${url}" target="_blank" rel="noopener" data-soc="${k}"><img src="/soc/${k}.webp" alt="" width="30" height="30"><span class="rl"><span data-t="${h}">${h}</span></span><span class="go mono">open ↗</span></a>`).join('');
 out('index.html', head({ title: `${SITE.name} — learn DevOps by playing`, desc: 'Drag your app through the DevOps lifecycle, then test yourself with interactive quizzes on each video — by Yousef A Salem.', path: '/', entry: 'home' }) + nav('home') + `
 <div class="intro" id="intro" hidden>
  <div class="introrow"><img id="introImg" class="introimg" alt="" width="330" height="800"><div class="luck" id="luck" lang="ar" dir="rtl">بالتوفيق</div></div>
@@ -120,7 +120,7 @@ out('index.html', head({ title: `${SITE.name} — learn DevOps by playing`, desc
   <div class="stats-line mono" id="statsLine"></div>
  </section>
  <aside class="side">
-  <img class="me" src="/img/yousef.webp" alt="Yousef A Salem" width="619" height="1100">
+  <div class="mewrap"><img class="me" src="/img/yousef.webp" alt="Yousef A Salem" width="618" height="1100"></div>
   <div class="soc" id="soc">
    ${sp(SITE.socials.work)}
    <div class="hr"></div>${sp(SITE.socials.social, true)}

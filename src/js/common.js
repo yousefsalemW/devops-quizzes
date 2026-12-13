@@ -1,5 +1,7 @@
 // Shared: theme, language (with RTL), mobile menu, sound toggle, local progress.
 import { sfx } from './sfx.js';
+import { fxMount } from './fx.js';
+export { fxMount };
 export { sfx };
 const root = document.documentElement;
 const store = {
