@@ -685,3 +685,7 @@ html[dir=rtl] .sp::before{clip-path:inset(0 0 0 100%)}
 .ccard .cc{padding:12px 14px 14px}.ccard .k{font-size:12px;letter-spacing:1.5px;color:var(--muted)}
 .ccard h4{margin:4px 0 10px;font-size:18px}.ccard .row{display:flex;gap:8px;flex-wrap:wrap}.ccard .btn{padding:8px 14px;font-size:14px}
 @media (prefers-reduced-motion:reduce){.cpin.next .ring{animation:none}}
+.cityscroll.mob{margin-top:22px;margin-inline:calc(50% - 50vw);width:100vw;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.cityscroll.mob::-webkit-scrollbar{display:none}
+.city.mob{width:960px;margin:0;border-radius:0;box-shadow:none}
+.city.mob .ccard{display:none}

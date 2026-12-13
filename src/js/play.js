@@ -51,6 +51,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let cityPlayed = false;
 const pad2 = n => String(n).padStart(2, '0');
 function renderCity(C) {
+  const mob = innerWidth < 900; // phones/tablets: just the still + labels, no fly-through
   document.title = `${tr(video.nav)} quiz — ${SITE.name}`;
   const doneN = video.levels.filter(l => progress.get(l.id)).length;
   const next = video.levels.findIndex(l => !progress.get(l.id));
@@ -59,7 +60,7 @@ function renderCity(C) {
    <div class="ptop"><a class="back" href="${video.path}">← ${B(T.back)}</a></div>
    <div class="maphead"><div><div class="tag">${B(video.tag)}</div><h1 class="vh1">${B(video.title)}</h1></div>
     <div class="mapmeta"><b class="mono">${doneN}/${video.levels.length}</b><span>${B(T.pick)}</span></div></div>
-   <div class="city" id="city">
+   <div class="cityscroll${mob ? ' mob' : ''}" id="cscroll"><div class="city${mob ? ' mob' : ''}" id="city">
     <img class="cstill" id="cstill" alt="" draggable="false">
     <div class="clabels" id="clabels">${video.levels.map((l, i) => { const m = C.mk.markers[i + 1]; if (!m) return '';
       const p = progress.get(l.id), st = p ? p.stars : 0, r = Math.hypot(m.disc_edge[0] - m.disc[0], m.disc_edge[1] - m.disc[1]);
@@ -69,14 +70,14 @@ function renderCity(C) {
         <span class="clv mono">${B({ en: 'LEVEL ' + pad2(i + 1), ar: 'المستوى ' + (i + 1) })}</span><span class="cnm">${B(l.title)}</span>${st ? `<span class="st">${'<b>★</b>'.repeat(st)}${'★'.repeat(3 - st)}</span>` : ''}</a>`; }).join('')}</div>
     <div class="ccard" id="ccard" hidden></div>
     <div class="cintro" id="cintro"><video id="cvid" muted playsinline preload="auto"></video><button class="btn ghost cskip" id="cskip">${B({ en: 'Skip', ar: 'تخطّي' })} <span class="arr">→</span></button></div>
-   </div>`;
+   </div></div>`;
   const city = document.getElementById('city'), still = document.getElementById('cstill'), intro = document.getElementById('cintro'), vid = document.getElementById('cvid');
   const th = () => document.documentElement.dataset.theme === 'dark' ? '' : '_light';
   const setStill = () => { still.src = `${C.dir}district_final_2k${th()}.webp`; };
   setStill(); document.addEventListener('themechange', setStill, { signal: sig });
   let ended = false;
   const end = () => { if (ended) return; ended = true; cityPlayed = true; city.classList.add('shown'); vid.pause(); setTimeout(() => intro.remove(), 700); };
-  if (reduceMotion || cityPlayed) { intro.remove(); ended = true; city.classList.add('shown', 'instant'); }
+  if (reduceMotion || cityPlayed || mob) { intro.remove(); ended = true; city.classList.add('shown', 'instant'); }
   else {
     const small = city.clientWidth < 900 || (navigator.connection && /2g|slow/.test(navigator.connection.effectiveType || ''));
     vid.poster = `${C.dir}poster${th()}.webp`;
@@ -89,20 +90,23 @@ function renderCity(C) {
   }
   // hover card: chapter frame + where it is in the video
   const card = document.getElementById('ccard'); let hideT;
-  const show = i => { clearTimeout(hideT); const l = video.levels[i], ch = video.chapters[i], m = C.mk.markers[i + 1]; if (!l || !m) return;
-    card.innerHTML = `${ch?.img ? `<img src="${ch.img}" alt="" loading="lazy">` : ''}<div class="cc"><div class="k mono">${B({ en: `STATION ${pad2(i + 1)}`, ar: `المحطة ${i + 1}` })}${ch ? ` · ${B({ en: 'VIDEO', ar: 'الفيديو' })} ${ts(ch.s)}` : ''}</div>
-      <h4>${B(l.title)}</h4><div class="row"><a class="btn" href="?v=${video.id}&l=${l.id}">${B({ en: 'Start', ar: 'ابدأ' })} <span class="arr">→</span></a>${ch ? `<button class="btn ghost" id="ccw">▶ ${B({ en: 'Watch', ar: 'اتفرّج' })}</button>` : ''}</div></div>`;
+  const show = i => { clearTimeout(hideT); const l = video.levels[i], m = C.mk.markers[i + 1], t0 = Math.min(...l.pool.map(q => q.t).filter(x => x != null)), ch = [...video.chapters].reverse().find(c => c.s <= t0) || video.chapters[i], at = isFinite(t0) ? t0 : (ch ? ch.s : 0); if (!l || !m) return;
+    card.innerHTML = `${ch?.img ? `<img src="${ch.img}" alt="" loading="lazy">` : ''}<div class="cc"><div class="k mono">${B({ en: `STATION ${pad2(i + 1)}`, ar: `المحطة ${i + 1}` })}${` · ${B({ en: 'VIDEO', ar: 'الفيديو' })} ${ts(at)}`}</div>
+      <h4>${B(l.title)}</h4><div class="row"><a class="btn" href="?v=${video.id}&l=${l.id}">${B({ en: 'Start', ar: 'ابدأ' })} <span class="arr">→</span></a>${video.youtube ? `<button class="btn ghost" id="ccw">▶ ${B({ en: 'Watch', ar: 'اتفرّج' })}</button>` : ''}</div></div>`;
     const x = m.plate[0] / W, y = m.plate[1] / H; card.style.left = (x * 100) + '%'; card.style.top = (y * 100) + '%';
     card.classList.toggle('flipx', x > .62); card.classList.toggle('flipy', y > .55); card.hidden = false;
-    const w = document.getElementById('ccw'); if (w) w.onclick = e => { e.preventDefault(); watch(ch.s); };
+    const w = document.getElementById('ccw'); if (w) w.onclick = e => { e.preventDefault(); watch(at); };
   };
   const hide = () => { hideT = setTimeout(() => { card.hidden = true; }, 160); };
   city.querySelectorAll('.cpin,.cplate').forEach(n => { n.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse') return; sfx.hoverPitch(+n.dataset.i); show(+n.dataset.i); }); n.addEventListener('pointerleave', hide); n.addEventListener('focus', () => show(+n.dataset.i)); });
   card.addEventListener('pointerenter', () => clearTimeout(hideT)); card.addEventListener('pointerleave', hide);
+  if (mob) { const sc = document.getElementById('cscroll'), tgt = city.querySelector('.cpin.next') || city.querySelector('.cpin');
+    const go = () => { if (tgt) { const x = tgt.offsetLeft - sc.clientWidth / 2; sc.scrollLeft = document.dir === 'rtl' ? -(city.clientWidth - sc.clientWidth - x) : x; } else sc.scrollLeft = (city.clientWidth - sc.clientWidth) / 2; };
+    still.complete ? go() : still.addEventListener('load', go, { once: true }); requestAnimationFrame(go); }
 }
 
 function renderMap() {
-  const C = CITY[video.id]; if (C && C.mk && innerWidth >= 900) return renderCity(C);
+  const C = CITY[video.id]; if (C && C.mk) return renderCity(C);
   document.title = `${tr(video.nav)} quiz — ${SITE.name}`;
   const doneN = video.levels.filter(l => progress.get(l.id)).length;
   const next = video.levels.findIndex(l => !progress.get(l.id));
