@@ -82,12 +82,12 @@ function rain() {
 const GLYPHS = '01<>/{}[]=_-$#*';
 function scramble(el) {
   if (el._scr || document.documentElement.lang === 'ar') return;
-  const txt = el.textContent; let f = 0; const N = 14;
-  el._scr = true;
+  const txt = el.textContent; let f = 0; const N = 10;
+  el._scr = true; el.style.display = 'inline-block'; el.style.whiteSpace = 'nowrap'; el.style.minWidth = el.getBoundingClientRect().width + 'px';
   const id = setInterval(() => {
     f++;
-    el.textContent = [...txt].map((c, i) => c === ' ' || i < (f / N) * txt.length ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0]).join('');
-    if (f >= N) { clearInterval(id); el.textContent = txt; el._scr = false; }
+    el.textContent = [...txt].map((c, i) => c === ' ' || i < (f / N) * txt.length ? c : (c === c.toUpperCase() ? 'ABCDEFGHKMNOPRSTVX' : 'abcdefghkmnoprstvx')[(Math.random() * 18) | 0]).join('');
+    if (f >= N) { clearInterval(id); el.textContent = txt; el._scr = false; el.style.minWidth = ''; }
   }, 28);
 }
 function nav() {
@@ -120,47 +120,6 @@ function pills() {
   });
 }
 
-/* ---------------- 4. character: hover lift, click = head becomes a tool ---------------- */
-// Head circle on yousef.webp (618×1100): centre (310,100), radius 84.
-const HEAD = { x: 310 / 618, y: 100 / 1100, r: 84 / 618 };
-const SWAP = ['kubernetes', 'docker', 'terraform', 'jenkins', 'githubactions', 'ansible', 'linux', 'prometheus', 'grafana', 'helm', 'argo', 'git'];
-function character() {
-  const wrap = document.querySelector('.mewrap'); if (!wrap || wrap.dataset.fx) return;
-  wrap.dataset.fx = 1;
-  const img = wrap.querySelector('.me');
-  const head = document.createElement('button');
-  head.type = 'button'; head.className = 'head'; head.setAttribute('aria-label', 'Swap my head for a DevOps tool');
-  const face = '<span class="f hd"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></span>';
-  head.innerHTML = `<span class="coin">${face}${face}</span><span class="hname mono"></span>`;
-  wrap.appendChild(head);
-  const coin = head.querySelector('.coin'), faces = [...coin.children], nm = head.querySelector('.hname');
-  faces[1].classList.add('back');
-  const fit = () => {
-    const w = img.offsetWidth, h = img.offsetHeight, d = HEAD.r * 2 * w;
-    head.style.width = head.style.height = d + 'px';
-    head.style.left = (HEAD.x * w - d / 2) + 'px'; head.style.top = (HEAD.y * h - d / 2) + 'px';
-    faces.forEach(f => { f.style.backgroundSize = `${w}px ${h}px`; f.style.backgroundPosition = `${-(HEAD.x * w - d / 2)}px ${-(HEAD.y * h - d / 2)}px`; });
-  };
-  new ResizeObserver(fit).observe(img); fit();
-  const paint = (f, idx) => {
-    f.classList.toggle('hd', idx < 0); f.classList.toggle('tool', idx >= 0);
-    if (idx >= 0) { const t = TOOLS.find(x => x.n === SWAP[idx]); f.querySelector('path').setAttribute('d', t.d); f.style.setProperty('--tc', t.c); }
-  };
-  let i = -1, vis = 0, turn = 0, busy = false;
-  const step = () => {
-    if (busy) return; busy = true;
-    i = i + 1 >= SWAP.length ? -1 : i + 1;
-    const hidden = faces[1 - vis]; paint(hidden, i);
-    wrap.classList.add('swapped');
-    nm.textContent = i >= 0 ? `${TOOLS.find(x => x.n === SWAP[i]).t} · ${i + 1}/${SWAP.length}` : '';
-    nm.classList.toggle('on', i >= 0);
-    turn += 180; coin.style.transform = `rotateY(${turn}deg)`; vis = 1 - vis;
-    setTimeout(() => { if (i < 0) wrap.classList.remove('swapped'); busy = false; }, reduce ? 0 : 460);
-  };
-  head.addEventListener('click', step);
-  img.addEventListener('click', step);
-}
-
 /* ---------------- run ---------------- */
-export function fxMount() { nav(); pills(); character(); }
+export function fxMount() { nav(); pills(); }
 rain();

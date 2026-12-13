@@ -554,8 +554,8 @@ html[lang=ar] .rh h2,html[lang=ar] .key h4{font-family:Plex!important}
 .vid.vert+.ytlink{display:table;margin-inline:auto}
 
 /* ===== motion v1 (13 Dec 2026) ===== */
-:root,[data-theme=light]{--rain-ink:#2F3A40;--rain-a:.085}
-[data-theme=dark]{--rain-ink:#EDE6DA;--rain-a:.06}
+:root,[data-theme=light]{--rain-ink:#2F3A40;--rain-a:.13}
+[data-theme=dark]{--rain-ink:#EDE6DA;--rain-a:.09}
 #rain{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:-1}
 
 /* nav: one teal bar slides under the hovered item; menu springs open, items arrive one after another */
@@ -574,14 +574,6 @@ html[dir=rtl] .links .ind{left:0}
 .ddmenu a:hover::before{opacity:1;transform:none}
 html[dir=rtl] .ddmenu a::before{content:'<'}
 
-/* tux beside the name: peeks and waves on hover */
-.brand .tux{flex:none;margin-inline-start:-4px;transform-origin:50% 100%;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
-.brand .tux .wing{transform-origin:26px 18px}
-.brand:hover .tux{transform:translateY(-3px) rotate(-6deg)}
-.brand:hover .tux .wing{animation:wave .5s ease-in-out 2}
-@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-38deg)}}
-[data-theme=dark] .brand .tux{filter:drop-shadow(0 0 .6px #EDE6DA) drop-shadow(0 0 .6px #EDE6DA)}
-
 /* social pills: brand colour wipes in from the side, the handle rolls, the pill leans toward the cursor */
 .sp{position:relative;isolation:isolate;overflow:hidden;--bc:var(--gold-fill)}
 .sp::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--bc);clip-path:inset(0 100% 0 0);transition:clip-path .42s cubic-bezier(.6,0,.2,1)}
@@ -599,22 +591,9 @@ html[dir=rtl] .sp::before{clip-path:inset(0 0 0 100%)}
 .sp[data-soc=instagram]{--bc:linear-gradient(90deg,#F58529,#DD2A7B 50%,#8134AF)}.sp[data-soc=tiktok]{--bc:#111}.sp[data-soc=x]{--bc:#111}.sp[data-soc=facebook]{--bc:#1877F2}
 .sp:hover img[src*="/x."],.sp:hover img[src$="/x.webp"]{filter:none!important}
 
-/* character: lifts a little on hover; a click turns the head like a coin into a tool logo */
+/* character: lifts a little on hover */
 .mewrap{position:relative;flex:none;margin-bottom:-40px;transform-origin:50% 100%;transition:scale .35s cubic-bezier(.3,1.4,.5,1)}
-.side .mewrap .me{margin-bottom:0;pointer-events:auto;cursor:pointer}
+.side .mewrap .me{margin-bottom:0;pointer-events:auto}
 .mewrap:hover{scale:1.03}
-.mewrap.swapped .me{-webkit-mask:radial-gradient(ellipse 13.7% 7.7% at 50.16% 9.09%,transparent 98%,#000 100%);mask:radial-gradient(ellipse 13.7% 7.7% at 50.16% 9.09%,transparent 98%,#000 100%)}
-.head{position:absolute;padding:0;border-radius:50%;perspective:700px;z-index:2;cursor:pointer}
-.head .coin{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .46s cubic-bezier(.4,1.3,.5,1)}
-.head .f{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;display:grid;place-items:center}
-.head .f.back{transform:rotateY(180deg)}
-.head .f.hd{background-image:url(/img/yousef.webp);background-repeat:no-repeat}
-.head .f.hd svg{display:none}
-.head .f.tool{background:var(--raised);box-shadow:inset 0 0 0 4px var(--tc),0 10px 24px rgba(0,0,0,.18)}
-.head .f.tool svg{width:58%;height:58%;fill:var(--tc)}
-.head .hname{position:absolute;top:100%;left:50%;translate:-50% 6px;white-space:nowrap;font-size:12px;padding:4px 10px;border-radius:99px;background:var(--slate);color:var(--on-slate);opacity:0;transition:opacity .25s;pointer-events:none}
-.head .hname.on{opacity:1}
-.head:focus-visible{outline-offset:4px}
-html[dir=rtl] .head .f.hd{transform:scaleX(-1)}html[dir=rtl] .head .f.back.hd{transform:rotateY(180deg) scaleX(-1)}
 @media (max-width:1100px){.mewrap{margin-bottom:0}}
 @media (prefers-reduced-motion:reduce){.sp:hover img{transform:none}.mewrap:hover{scale:1}}
