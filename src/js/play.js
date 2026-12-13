@@ -310,70 +310,67 @@ function result() {
   };
 }
 async function drawCert(stars, n, secs, name) {
+  // Formal certificate: ivory paper, thin double frame, slate side band with YAS, teal only as an accent.
   await document.fonts.ready;
   const cv = document.getElementById('cv'), c = cv.getContext('2d'), W = 1600, H = 1131, ar = lang() === 'ar';
-  const ink = '#2A1D15', mut = '#7A644F', gold = '#B57D16', goldL = '#E9B44C', paper = '#FBF6EC';
+  const ink = '#1F2427', slate = '#2F3A40', mut = '#6B7378', teal = '#1FA39A', paper = '#FAF7F1';
   const serif = ar ? 'Plex, DMS' : 'Fraunces', sans = ar ? 'Plex, DMS' : 'DMS';
-  c.reset?.(); c.direction = ar ? 'rtl' : 'ltr'; c.textAlign = 'center';
-  // paper + subtle radial light
+  c.reset?.(); c.direction = ar ? 'rtl' : 'ltr';
   c.fillStyle = paper; c.fillRect(0, 0, W, H);
-  const rg = c.createRadialGradient(W / 2, H / 2, 100, W / 2, H / 2, 900); rg.addColorStop(0, 'rgba(255,255,255,.7)'); rg.addColorStop(1, 'rgba(233,180,76,.10)'); c.fillStyle = rg; c.fillRect(0, 0, W, H);
-  // guilloche-like line pattern in the margins
-  c.save(); c.strokeStyle = 'rgba(181,125,22,.10)'; c.lineWidth = 1;
-  for (let i = 0; i < 70; i++) { c.beginPath(); c.ellipse(W / 2, H / 2, 640 + i * 4, 420 + i * 3, 0, 0, Math.PI * 2); c.stroke(); } c.restore();
-  // double gold frame
-  c.strokeStyle = gold; c.lineWidth = 10; c.strokeRect(40, 40, W - 80, H - 80);
-  c.strokeStyle = goldL; c.lineWidth = 2; c.strokeRect(66, 66, W - 132, H - 132);
-  // corner ornaments
-  const corner = (x, y, sx, sy) => { c.save(); c.translate(x, y); c.scale(sx, sy); c.strokeStyle = gold; c.lineWidth = 3;
-    c.beginPath(); c.moveTo(0, 70); c.quadraticCurveTo(0, 0, 70, 0); c.stroke(); c.beginPath(); c.arc(22, 22, 9, 0, 7); c.fillStyle = goldL; c.fill(); c.restore(); };
-  corner(84, 84, 1, 1); corner(W - 84, 84, -1, 1); corner(84, H - 84, 1, -1); corner(W - 84, H - 84, -1, -1);
-  // header
-  c.fillStyle = gold; c.font = `600 26px ${ar ? 'Plex, DMS' : 'JBM'}`; c.fillText(ar ? `${tr(video.nav)} · كويز DevOps` : `${tr(video.nav).toUpperCase()} · DEVOPS QUIZ`, W / 2, 178);
-  c.fillStyle = ink; c.font = `${ar ? '700' : 'italic 500'} 92px ${serif}`; c.fillText(ar ? 'شهادة إتمام' : 'Certificate of Completion', W / 2, 290);
-  c.fillStyle = goldL; c.fillRect(W / 2 - 90, 322, 180, 4);
-  // recipient
-  c.fillStyle = mut; c.font = `400 32px ${sans}`;
-  if (name) {
-    c.fillText(ar ? 'تشهد هذه الشهادة بأن' : 'This is to certify that', W / 2, 400);
-    let fs = 96; c.font = `${ar ? '700' : 'italic 600'} ${fs}px ${serif}`; while (c.measureText(name).width > 1100 && fs > 50) { fs -= 4; c.font = `${ar ? '700' : 'italic 600'} ${fs}px ${serif}`; }
-    c.fillStyle = ink; c.fillText(name, W / 2, 495);
-    c.strokeStyle = 'rgba(42,29,21,.25)'; c.lineWidth = 2; c.beginPath(); c.moveTo(W / 2 - 420, 525); c.lineTo(W / 2 + 420, 525); c.stroke();
-    c.fillStyle = mut; c.font = `400 32px ${sans}`; c.fillText(ar ? 'أتمّ بنجاح' : 'has successfully completed', W / 2, 578);
-  } else {
-    c.fillText(ar ? 'تشهد هذه الشهادة بإتمام' : 'This certifies the successful completion of', W / 2, 440);
-  }
-  const lvN = video.levels.indexOf(G.level) + 1;
-  c.fillStyle = ink; c.font = `700 52px ${ar ? 'Plex, Brico' : 'Brico'}`;
-  c.fillText(ar ? `المستوى ${lvN} — ${tr(G.level.title)}` : `Level ${lvN} — ${tr(G.level.title)}`, W / 2, name ? 648 : 540);
+  // double frame
+  c.strokeStyle = ink; c.lineWidth = 3; c.strokeRect(40, 40, W - 80, H - 80); c.lineWidth = 1; c.strokeRect(54, 54, W - 108, H - 108);
+  // side band (left in EN, right in AR)
+  const bw = 150, bx = ar ? W - 55 - bw : 55, cx0 = ar ? W - 55 - bw - 60 : 55 + bw + 60;   // content anchor edge
+  c.fillStyle = slate; c.fillRect(bx, 55, bw, H - 110);
+  c.textAlign = 'center'; c.fillStyle = '#EDE6DA'; c.font = `800 40px Brico`; c.direction = 'ltr'; c.fillText('YAS', bx + bw / 2, 140);
+  c.fillStyle = teal; c.fillRect(bx + bw / 2 - 2, 330, 4, 120);
+  c.save(); c.translate(bx + bw / 2 + 8, H - 110); c.rotate(-Math.PI / 2); c.fillStyle = '#C9D1D5'; c.font = `700 20px JBM`; c.textAlign = 'left';
+  c.letterSpacing = '6px'; c.fillText(`DEVOPS LEARNING · ${new Date().getFullYear()}`, 0, 0); c.restore();
+  c.direction = ar ? 'rtl' : 'ltr'; c.textAlign = ar ? 'right' : 'left';
+  const X = cx0, lvN = video.levels.indexOf(G.level) + 1;
+  const sp = (s, px) => { c.letterSpacing = px; return s; };
+  c.fillStyle = teal; c.font = `700 22px ${ar ? 'Plex' : 'JBM'}`; c.fillText(sp(ar ? 'شهادة إتمام' : 'CERTIFICATE OF COMPLETION', ar ? '0px' : '8px'), X, 170); c.letterSpacing = '0px';
+  let fs = 84; const iso = t => '\u2066' + t + '\u2069'; const title = ar ? `${iso(tr(video.nav))} — المستوى ${lvN}` : `${tr(video.nav)} — Level ${lvN}`;
+  c.fillStyle = ink; c.font = `600 ${fs}px ${serif}`; while (c.measureText(title).width > 1150 && fs > 48) { fs -= 4; c.font = `600 ${fs}px ${serif}`; }
+  c.fillText(title, X, 270);
+  c.fillStyle = teal; c.fillRect(ar ? X - 130 : X, 305, 130, 3);
+  let y = 390;
   c.fillStyle = mut; c.font = `400 30px ${sans}`;
-  c.fillText(ar ? `من كويز «${tr(video.nav)}» على قناة Yousef A Salem` : `of the “${tr(video.nav)}” quiz by Yousef A Salem`, W / 2, name ? 696 : 596);
-  // stars + score line
-  const sy = name ? 742 : 668; c.font = `400 54px serif`;
-  for (let i = 0; i < 3; i++) { c.fillStyle = i < stars ? goldL : '#E4D7C3'; c.fillText('★', W / 2 + (i - 1) * 66, sy + 18); }
+  if (name) {
+    c.fillText(ar ? 'تشهد هذه الشهادة بأن' : 'This certifies that', X, y);
+    let nf = 100; c.font = `${ar ? '700' : 'italic 600'} ${nf}px ${serif}`; while (c.measureText(name).width > 1000 && nf > 52) { nf -= 4; c.font = `${ar ? '700' : 'italic 600'} ${nf}px ${serif}`; }
+    c.fillStyle = ink; c.fillText(name, X, y + 110);
+    c.strokeStyle = 'rgba(31,36,39,.3)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X, y + 140); c.lineTo(ar ? X - 1000 : X + 1000, y + 140); c.stroke();
+    y += 210; c.fillStyle = mut; c.font = `400 30px ${sans}`; c.fillText(ar ? 'أتمّ بنجاح المستوى' : 'has successfully completed the level', X, y);
+  } else { c.fillText(ar ? 'تشهد هذه الشهادة بإتمام المستوى' : 'This certifies the successful completion of the level', X, y); }
+  y += 62; c.fillStyle = ink; c.font = `700 44px ${ar ? 'Plex, Brico' : 'DMS'}`;
+  c.fillText(ar ? `«${tr(G.level.title)}» — من سلسلة فيديو ${iso(tr(video.nav))}` : `“${tr(G.level.title)}” — from the ${tr(video.nav)} video series`, X, y);
+  // facts row
+  const tier = ['Bronze', 'Silver', 'Gold'][stars - 1], tierAr = ['برونزي', 'فضي', 'ذهبي'][stars - 1];
   const date = new Date().toLocaleDateString(ar ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-  c.fillStyle = ink; c.font = `500 30px ${sans}`;
-  c.fillText(ar ? `النتيجة ${G.correct}/${n} · ${G.xp} XP · ${Math.round(secs)} ثانية` : `Score ${G.correct}/${n}  ·  ${G.xp} XP  ·  ${Math.round(secs)}s`, W / 2, sy + 70);
-  // footer: date (left) · seal (centre) · signature (right)
-  const fy = H - 170; c.textAlign = 'center';
-  c.strokeStyle = 'rgba(42,29,21,.3)'; c.lineWidth = 2;
-  c.beginPath(); c.moveTo(230, fy); c.lineTo(560, fy); c.stroke(); c.beginPath(); c.moveTo(W - 560, fy); c.lineTo(W - 230, fy); c.stroke();
-  c.fillStyle = ink; c.font = `500 30px ${sans}`; c.fillText(date, 395, fy - 18);
-  c.fillStyle = mut; c.font = `400 24px ${sans}`; c.fillText(ar ? 'التاريخ' : 'Date', 395, fy + 38);
-  c.fillStyle = ink; c.font = `italic 500 46px Fraunces`; c.fillText('Yousef A Salem', W - 395, fy - 16);
-  c.fillStyle = mut; c.font = `400 24px ${sans}`; c.fillText(ar ? 'صاحب المحتوى' : 'Host · YouTube', W - 395, fy + 38);
-  // seal
-  const sx = W / 2, sY = fy - 4;
-  c.save(); c.translate(sx, sY); c.scale(0.72, 0.72);
-  for (let i = 0; i < 24; i++) { c.rotate(Math.PI / 12); c.fillStyle = gold; c.beginPath(); c.moveTo(0, -112); c.lineTo(10, -96); c.lineTo(-10, -96); c.fill(); }
-  const sg = c.createRadialGradient(-20, -20, 10, 0, 0, 100); sg.addColorStop(0, '#FFE7A8'); sg.addColorStop(1, '#C8922A');
-  c.fillStyle = sg; c.beginPath(); c.arc(0, 0, 98, 0, 7); c.fill();
-  c.strokeStyle = '#8E5F0E'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 82, 0, 7); c.stroke();
-  c.strokeStyle = '#5a3a0a'; c.lineWidth = 9; c.lineCap = 'round'; c.beginPath();
-  for (let t = 0; t <= Math.PI * 2 + 0.01; t += 0.05) { const d = 1 + Math.sin(t) ** 2, x = 52 * Math.cos(t) / d, y = 52 * Math.sin(t) * Math.cos(t) / d; t ? c.lineTo(x, y - 6) : c.moveTo(x, y - 6); } c.stroke();
-  c.fillStyle = '#5a3a0a'; c.font = `800 18px JBM`; c.textAlign = 'center'; c.direction = 'ltr'; c.fillText('DEVOPS', 0, 52);
+  const facts = [[ar ? 'النتيجة' : 'SCORE', ar ? iso(`${G.correct} / ${n}`) : `${G.correct} / ${n}`], [ar ? 'المستوى' : 'RESULT', ar ? tierAr : tier], ['XP', `${G.xp}`], [ar ? 'التاريخ' : 'DATE', date]];
+  y += 100; let fx = X;
+  facts.forEach(([k, v]) => { c.font = `600 34px ${sans}`; const wv = c.measureText(v).width; c.font = `700 18px ${ar ? 'Plex' : 'JBM'}`; const wk = c.measureText(k).width;
+    c.fillStyle = mut; c.letterSpacing = ar ? '0px' : '4px'; c.fillText(k, fx, y); c.letterSpacing = '0px'; c.fillStyle = ink; c.font = `600 34px ${sans}`; c.fillText(v, fx, y + 46);
+    fx += (ar ? -1 : 1) * (Math.max(wv, wk) + 70); });
+  // signature (start side) · seal (centre of content) · cert id (end side)
+  const fy = H - 150;
+  c.fillStyle = ink; c.font = `italic 500 52px Fraunces`; c.direction = 'ltr'; c.textAlign = ar ? 'right' : 'left'; c.fillText('Yousef A Salem', X, fy - 18);
+  c.strokeStyle = ink; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X, fy); c.lineTo(ar ? X - 380 : X + 380, fy); c.stroke();
+  c.fillStyle = mut; c.font = `700 18px JBM`; c.letterSpacing = '4px'; c.fillText('DEVOPS ENGINEER · HOST', X, fy + 34); c.letterSpacing = '0px';
+  const contentMid = ar ? (55 + (W - 55 - bw - 60)) / 2 + 40 : (55 + bw + 60 + W - 55) / 2 + 40, sY = fy - 30;
+  c.save(); c.translate(contentMid, sY);
+  c.fillStyle = teal; c.beginPath(); c.arc(0, 0, 88, 0, 7); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 78, 0, 7); c.stroke(); c.beginPath(); c.arc(0, 0, 50, 0, 7); c.stroke();
+  c.strokeStyle = '#fff'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath();
+  for (let t = 0; t <= Math.PI * 2 + 0.01; t += 0.05) { const d = 1 + Math.sin(t) ** 2, x = 34 * Math.cos(t) / d, yy = 34 * Math.sin(t) * Math.cos(t) / d; t ? c.lineTo(x, yy) : c.moveTo(x, yy); } c.stroke();
+  const ring = '· VERIFIED · DEVOPS HUB · YOUSEF A SALEM '; c.fillStyle = '#fff'; c.font = `700 12px JBM`; c.textAlign = 'center';
+  for (let i = 0; i < ring.length; i++) { c.save(); c.rotate(i / ring.length * Math.PI * 2); c.fillText(ring[i], 0, -60); c.restore(); }
   c.restore();
-  c.direction = 'ltr'; c.fillStyle = mut; c.font = `500 22px JBM`; c.fillText(SITE.url.replace('https://', ''), W / 2, H - 62);
+  const id = `${video.id.slice(0, 2).toUpperCase()}-L${lvN}-${(Math.abs([...(name + G.level.id + date)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7)) >>> 0).toString(16).toUpperCase().padStart(6, '0').slice(0, 6)}`;
+  c.textAlign = ar ? 'left' : 'right'; const ex = ar ? 55 + 60 : W - 55 - 60;
+  c.fillStyle = mut; c.font = `500 20px JBM`; c.letterSpacing = '3px'; c.fillText(`CERT ID · ${id}`, ex, fy - 4); c.letterSpacing = '0px';
+  c.font = `500 20px JBM`; c.fillText(SITE.url.replace('https://', ''), ex, fy + 30);
   return cv.toDataURL('image/png');
 }
 
