@@ -599,3 +599,10 @@ html[dir=rtl] .sp::before{clip-path:inset(0 0 0 100%)}
 @keyframes breathe{0%,100%{scale:1 1}50%{scale:1.004 1.009}}
 @media (max-width:1100px){.mewrap{margin-bottom:0}}
 @media (prefers-reduced-motion:reduce){.sp:hover img{transform:none}.mewrap:hover{scale:1}}
+
+/* ===== infinity assembly on open (13 Dec 2026) ===== */
+.board .asm{position:absolute;inset:0;perspective:1400px;pointer-events:none;z-index:1}
+.board .asm img{position:absolute;display:block;will-change:transform,opacity}
+.board.assembling .lc{opacity:0}
+.board.assembling .prod,.board.assembling .arrow3d,.board.assembling svg.fx{opacity:0;transition:none}
+.board .prod,.board .arrow3d,.board svg.fx{transition:opacity .45s .1s}

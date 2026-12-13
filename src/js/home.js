@@ -1,6 +1,7 @@
 import { store, tr, fmt, sfx } from './common.js';
 import { stats } from './db.js';
 import LIFE from '../content/lifecycle.json';
+import INF from '../content/infpieces.json';
 
 
 export function mount(sig) {
@@ -9,8 +10,30 @@ stats.visit();
 /* ---------- intro: tap "Enter" (unlocks sound) → waving character → socials drop in ---------- */
 const intro = document.getElementById('intro'), soc = document.getElementById('soc');
 const pills = [...soc.querySelectorAll('.sp')];
+/* the lifecycle infinity assembles itself from its 8 stage pieces (+ the DEV / OPS hubs), timed with the socials */
+function assemble() {
+  const board = document.getElementById('board'); if (!board || board.dataset.asm) return; board.dataset.asm = 1;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const lc = board.querySelector('.lc'), wrap = document.createElement('div'); wrap.className = 'asm';
+  const order = ['plan', 'code', 'build', 'test', 'release', 'deploy', 'operate', 'monitor', 'devc', 'opsc'];
+  const R = (a, b) => a + Math.random() * (b - a);
+  const anims = order.map((n, k) => {
+    const q = INF.p.find(x => x.n === n), im = document.createElement('img');
+    im.src = `/img/inf/${n}.webp`; im.alt = ''; im.draggable = false;
+    Object.assign(im.style, { left: q.x / INF.W * 100 + '%', top: q.y / INF.H * 100 + '%', width: q.w / INF.W * 100 + '%', height: q.h / INF.H * 100 + '%' });
+    wrap.appendChild(im);
+    const cx = (q.x + q.w / 2) / INF.W - .5, cy = (q.y + q.h / 2) / INF.H - .5, hub = k > 7;
+    const from = hub ? `translate3d(0,0,-500px) scale(.4)`
+      : `translate3d(${cx * R(60, 90)}%,${cy * R(80, 120) - 40}%,${R(120, 260)}px) rotateX(${R(-55, 55)}deg) rotateY(${R(-60, 60)}deg) rotateZ(${R(-25, 25)}deg)`;
+    return im.animate([{ transform: from, opacity: 0, filter: 'blur(3px)' }, { opacity: 1, filter: 'blur(0)', offset: .45 }, { transform: 'none', opacity: 1, filter: 'blur(0)' }],
+      { duration: hub ? 650 : 900, delay: hub ? 8 * 95 + 250 : k * 95, easing: 'cubic-bezier(.2,.85,.25,1.08)', fill: 'backwards' });
+  });
+  board.appendChild(wrap); board.classList.add('assembling');
+  Promise.all(anims.map(a => a.finished)).then(() => { board.classList.remove('assembling'); wrap.remove(); }).catch(() => { board.classList.remove('assembling'); wrap.remove(); });
+  setTimeout(() => board.classList.contains('assembling') && (board.classList.remove('assembling'), wrap.remove()), 4000);
+}
 function revealSocials(withSound) {
-  soc.classList.add('in');
+  soc.classList.add('in'); assemble();
   if (withSound) pills.forEach((p, i) => setTimeout(() => sfx.drop(i), 150 + i * 80));
 }
 pills.forEach((p, i) => {
