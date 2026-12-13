@@ -79,17 +79,6 @@ function rain() {
 }
 
 /* ---------------- 2. nav: sliding indicator + scramble ---------------- */
-const GLYPHS = '01<>/{}[]=_-$#*';
-function scramble(el) {
-  if (el._scr || document.documentElement.lang === 'ar') return;
-  const txt = el.textContent; let f = 0; const N = 10;
-  el._scr = true; el.style.display = 'inline-block'; el.style.whiteSpace = 'nowrap'; el.style.minWidth = el.getBoundingClientRect().width + 'px';
-  const id = setInterval(() => {
-    f++;
-    el.textContent = [...txt].map((c, i) => c === ' ' || i < (f / N) * txt.length ? c : (c === c.toUpperCase() ? 'ABCDEFGHKMNOPRSTVX' : 'abcdefghkmnoprstvx')[(Math.random() * 18) | 0]).join('');
-    if (f >= N) { clearInterval(id); el.textContent = txt; el._scr = false; el.style.minWidth = ''; }
-  }, 28);
-}
 function nav() {
   const links = document.querySelector('header.nav .links'); if (!links) return;
   let bar = links.querySelector('.ind');
@@ -101,7 +90,6 @@ function nav() {
   };
   links.addEventListener('pointerover', e => {
     const t = e.target.closest('.links > a, .ddbtn'); if (t) place(t);
-    const m = e.target.closest('.ddmenu a bdi'); if (m && reduce === false) scramble(m);
   });
   links.addEventListener('pointerleave', () => place(null));
 }
