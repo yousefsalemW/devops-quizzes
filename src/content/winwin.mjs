@@ -1,12 +1,13 @@
-// Video 03 — Win-Win (Work Mindset).
+// Video 03 — Win-Win (Work Mindset). A YouTube Short, so the player is vertical.
 export default {
   id: 'winwin',
   no: 3,
   path: '/win-win/',
-  youtube: 'https://youtu.be/Kkz3PZs-_bo',
+  youtube: 'https://youtu.be/6D_RI92sy9I',
+  vertical: true,
   duration: '0:15',
-  cover: '/img/winwin_cover_wide.webp',
-  playAt: ['89%', '25%'], // keep the play button off the title and the face
+  cover: '/img/winwin_cover.webp',
+  playAt: ['50%', '86%'], // below the face, above the labels
   nav: { en: 'Win-Win', ar: 'Win-Win' },
   tag: { en: 'video 03 · work mindset · 0:15', ar: 'فيديو 03 · عقلية الشغل · 0:15' },
   title: { en: 'Your success is <em>not a threat</em>', ar: 'نجاحك <em>مش تهديد</em> ليا' },
