@@ -83,7 +83,7 @@ function startLevel(level) {
   stats.levelStart(level.id);
   document.title = `${tr(level.title)} — ${tr(video.nav)} quiz`;
   app.innerHTML = `
-   <div class="ptop"><a class="back" href="?v=${video.id}">← ${B(T.all)}</a><div class="prog"><i id="pg"></i></div><span class="combo" id="combo"></span><span class="xp" id="xp">0 XP</span></div>
+   <div class="ptop"><a class="back" href="?v=${video.id}">← ${B(T.all)}</a><div class="pipe" id="pipe" aria-hidden="true">${G.qs.map((_, i) => `<span class="job" data-i="${i}"><i></i><b>Q${i + 1}</b></span>`).join('<em></em>')}</div><span class="combo" id="combo"></span><span class="xp" id="xp">0 XP</span></div>
    <div class="stage"><section class="qcard" id="card"></section>
     <aside class="bot idle" id="bot"><img id="botImg" src="/img/robot_hello.webp" alt="" width="312" height="482"><div class="say" id="say">${B(T.hello)}</div></aside></div>`;
   ask();
@@ -95,7 +95,9 @@ function bot(mood, text) {
   if (mood === 'think') sfx.robotThink(); else if (mood === 'happy') setTimeout(() => sfx.robotHappy(), 260); else if (mood === 'sad') setTimeout(() => sfx.robotSad(), 260);
 }
 function hud() {
-  document.getElementById('pg').style.width = `${G.i / G.qs.length * 100}%`;
+  // the progress bar is a CI pipeline: answered questions become ✓ / ✕ jobs, the current one spins
+  document.querySelectorAll('#pipe .job').forEach((j, i) => { const r = G.rec[i]; j.className = 'job' + (r ? (r.ok ? ' ok' : ' no') : i === G.i ? ' run' : ''); });
+  document.querySelectorAll('#pipe em').forEach((e, i) => e.classList.toggle('on', !!G.rec[i]));
   document.getElementById('xp').textContent = `${G.xp} XP`;
   const c = document.getElementById('combo'); c.textContent = G.combo > 1 ? `COMBO ×${G.combo}` : ''; c.classList.toggle('on', G.combo > 1);
 }
@@ -164,11 +166,14 @@ function choice(q, body, done) {
   const order = shuffle(q.options.en.map((_, i) => i));
   body.innerHTML = `<div class="opts">${order.map((i, n) => `<button class="opt" data-i="${i}"><span class="kl">${'ABCD'[n]}</span>${B({ en: q.options.en[i], ar: q.options.ar[i] })}</button>`).join('')}</div>`;
   const box = body.firstElementChild;
-  box.querySelectorAll('.opt').forEach(b => b.onclick = () => {
-    box.classList.add('lock'); const ok = +b.dataset.i === q.answer;
+  box.querySelectorAll('.opt').forEach(b => b.onclick = e => {
+    box.classList.add('lock'); const ok = +b.dataset.i === q.answer, r = b.getBoundingClientRect();
+    b.style.setProperty('--cx', `${(e.clientX || r.left + r.width / 2) - r.left}px`); b.style.setProperty('--cy', `${(e.clientY || r.top + r.height / 2) - r.top}px`);
     b.classList.add(ok ? 'right' : 'wrong');
-    if (!ok) box.querySelector(`[data-i="${q.answer}"]`).classList.add('right');
-    done(ok);
+    if (ok) b.insertAdjacentHTML('beforeend', '<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>');
+    else { b.insertAdjacentHTML('beforeend', `<span class="nq mono">${B({ en: 'not quite', ar: 'مش دي' })}</span>`); box.querySelector(`[data-i="${q.answer}"]`).classList.add('reveal'); }
+    const xp0 = G.xp; done(ok);
+    if (ok && G.xp > xp0) { const f = document.createElement('span'); f.className = 'xpf mono'; f.textContent = `+${G.xp - xp0} XP`; b.appendChild(f); }
   });
 }
 /* ---- true / false swipe ---- */
@@ -277,19 +282,22 @@ function result() {
   setTimeout(() => sfx.levelDone(stars), 200);
   stats.levelEnd(G.level.id, { stars, seconds: secs, attempts: 1 + G.mistakes });
   const idx = video.levels.indexOf(G.level), nextL = video.levels[idx + 1];
-  document.getElementById('pg').style.width = '100%';
+  hud();
   bot(stars === 3 ? 'happy' : stars === 1 ? 'sad' : 'hello', B(stars === 3 ? { en: 'Perfect run!', ar: 'لعب مثالي!' } : stars === 2 ? { en: 'Solid! One more try for 3 stars?', ar: 'كويس جدًا! تجرب تاني عشان التلات نجوم؟' } : { en: 'Watch the part again and retry 💪', ar: 'راجع الجزء ده وجرب تاني 💪' }));
   document.getElementById('card').innerHTML = `<div class="result">
     <div class="qtype mono">${B(T.done)}</div>
-    <div class="stars">${'<b>★</b>'.repeat(stars)}${'★'.repeat(3 - stars)}</div>
+    <div class="badge t${stars}"><img src="/img/badge_${['bronze', 'silver', 'gold'][stars - 1]}.webp" alt="${['Bronze', 'Silver', 'Gold'][stars - 1]} badge" width="288" height="360"><i class="shine"></i></div>
     <h2>${B(G.level.title)}</h2>
-    <p class="mono" style="color:var(--muted)">${G.correct}/${n} ${B(T.score)} · ${Math.round(secs)}s ${B(T.time)} · ${G.xp} XP</p>
+    <div class="tiers mono">${['Bronze', 'Silver', 'Gold'].map((x, k) => `<span class="${k === stars - 1 ? 'on t' + (k + 1) : ''}">${x.toUpperCase()}</span>`).join('')}</div>
+    <div class="rstats"><div><b class="mono" data-to="${G.correct}" data-suf="/${n}">0/${n}</b><span class="mono">${B(T.score)}</span></div><div><b class="mono" data-to="${G.xp}" data-pre="+">+0</b><span class="mono">XP</span></div><div><b class="mono">${ts(Math.round(secs))}</b><span class="mono">${B(T.time)}</span></div></div>
     <div class="row">${nextL ? `<a class="btn" href="?v=${video.id}&l=${nextL.id}">${B(T.nextLv)} <span class="arr">→</span></a>` : ''}
      <a class="btn ghost" href="?v=${video.id}&l=${G.level.id}">${B(T.again)}</a><a class="btn ghost" href="?v=${video.id}">${B(T.all)}</a></div>
     <div class="certbox"><h3>${B(T.cert)}</h3>
      <label class="namefield"><span>${B(T.yourName)}</span><input id="certName" maxlength="40" autocomplete="name" placeholder="${tr(T.namePh)}"></label>
      <div class="sharecard"><canvas id="cv" width="1600" height="1131" style="width:100%;display:block"></canvas></div>
      <div class="row"><button class="btn" id="shareBtn">${B(T.share)}</button><a class="btn ghost" id="saveBtn" download="devops-certificate.png">${B(T.save)}</a></div></div></div>`;
+  document.querySelectorAll('.rstats b[data-to]').forEach(b => { const to = +b.dataset.to, t0 = performance.now(), pre = b.dataset.pre || '', suf = b.dataset.suf || '';
+    const f = now => { const k = Math.min(1, (now - t0 - 450) / 700); const v = Math.round(to * Math.max(0, 1 - (1 - k) ** 3)); b.textContent = pre + v + suf; if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
   const nameIn = document.getElementById('certName'); nameIn.value = store.get('certName', '');
   let url = '';
   const redraw = async () => { url = await drawCert(stars, n, secs, nameIn.value.trim()); document.getElementById('saveBtn').href = url; };

@@ -606,3 +606,52 @@ html[dir=rtl] .sp::before{clip-path:inset(0 0 0 100%)}
 .board.assembling .lc{opacity:0}
 .board.assembling .prod,.board.assembling .arrow3d,.board.assembling svg.fx{opacity:0;transition:none}
 .board .prod,.board .arrow3d,.board svg.fx{transition:opacity .45s .1s}
+
+/* ===== question screen: CI-pipeline progress + answer motion (13 Dec 2026) ===== */
+.ptop .pipe{flex:1;min-width:160px;display:flex;align-items:center;gap:0;overflow:hidden}
+.pipe .job{display:flex;align-items:center;gap:6px;flex:none;font-size:12px;color:var(--muted)}
+.pipe .job b{font-family:JBM;font-weight:700}
+.pipe .job i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;color:#fff;transition:background .3s,border-color .3s}
+.pipe .job.ok i{background:var(--teal,#1FA39A);border-color:var(--teal,#1FA39A)}
+.pipe .job.ok i::after{content:'✓'}
+.pipe .job.no i{background:var(--bad);border-color:var(--bad)}
+.pipe .job.no i::after{content:'✕'}
+.pipe .job.run i{border-color:var(--teal,#1FA39A);border-right-color:transparent;animation:jobspin .9s linear infinite}
+.pipe .job.run b{color:var(--ink)}
+.pipe em{flex:1;min-width:10px;height:2px;margin:0 8px;background:var(--line2);position:relative;overflow:hidden}
+.pipe em::after{content:'';position:absolute;inset:0;background:var(--teal,#1FA39A);transform:scaleX(0);transform-origin:left;transition:transform .45s}
+[dir=rtl] .pipe em::after{transform-origin:right}
+.pipe em.on::after{transform:scaleX(1)}
+@keyframes jobspin{to{transform:rotate(360deg)}}
+.opt{position:relative;overflow:hidden;isolation:isolate}
+.opt.right{color:#fff;border-color:var(--teal,#1FA39A);background:var(--bg)}
+.opt.right::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--teal,#1FA39A);clip-path:circle(0 at var(--cx,50%) var(--cy,50%));animation:fillin .5s cubic-bezier(.3,.7,.2,1) forwards}
+.opt.right .kl{background:rgba(255,255,255,.22);color:#fff}
+@keyframes fillin{to{clip-path:circle(150% at var(--cx,50%) var(--cy,50%))}}
+.opt .tick{width:22px;height:22px;margin-inline-start:auto;flex:none}
+.opt .tick path{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;animation:draw .35s .25s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.opt .nq{margin-inline-start:auto;font-size:12px;color:var(--bad);font-weight:700}
+.opt.reveal{border:1.5px dashed var(--teal,#1FA39A);background:var(--bg)}
+.opt .xpf{position:absolute;inset-inline-end:14px;bottom:4px;font-size:12px;font-weight:700;color:#fff;animation:xpup 1s ease-out forwards;pointer-events:none}
+@keyframes xpup{0%{opacity:0;transform:translateY(6px)}25%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
+@media (prefers-reduced-motion:reduce){.opt.right::before{animation:none;clip-path:none}.pipe .job.run i{animation:none}.opt .xpf{display:none}}
+
+/* ===== level complete: earned badge (13 Dec 2026) ===== */
+.result .badge{position:relative;width:min(170px,42vw);margin:6px auto 4px;animation:badgein .7s cubic-bezier(.2,.9,.3,1.25) both}
+.result .badge img{display:block;width:100%;height:auto;filter:drop-shadow(0 14px 14px rgba(0,0,0,.28))}
+.result .badge .shine{position:absolute;inset:0;pointer-events:none;-webkit-mask:url(/img/badge_gold.webp) center/contain no-repeat;mask:url(/img/badge_gold.webp) center/contain no-repeat;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%) -200% 0/250% 100% no-repeat;animation:shine 1s .65s ease-out forwards}
+.result .badge.t1 .shine{-webkit-mask-image:url(/img/badge_bronze.webp);mask-image:url(/img/badge_bronze.webp)}
+.result .badge.t2 .shine{-webkit-mask-image:url(/img/badge_silver.webp);mask-image:url(/img/badge_silver.webp)}
+@keyframes badgein{0%{opacity:0;transform:translateY(-60px) scale(.85)}70%{opacity:1;transform:translateY(4px) scale(1.02)}100%{transform:none}}
+@keyframes shine{to{background-position:200% 0}}
+.result .tiers{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 14px}
+.result .tiers span{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--muted)}
+.result .tiers span.on.t1{background:#B8733A;border-color:#B8733A;color:#fff}
+.result .tiers span.on.t2{background:#AEB4BA;border-color:#AEB4BA;color:#1F2427}
+.result .tiers span.on.t3{background:#E8B020;border-color:#E8B020;color:#1F2427}
+.result .rstats{display:flex;gap:10px;justify-content:center;margin:0 0 18px;flex-wrap:wrap}
+.result .rstats div{min-width:96px;padding:12px 14px;border:1px solid var(--line2);border-radius:14px;display:grid;gap:4px;text-align:center}
+.result .rstats b{font-size:22px}
+.result .rstats span{font-size:11px;color:var(--muted);text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){.result .badge{animation:none}.result .badge .shine{display:none}}
