@@ -1,7 +1,6 @@
 import { store, tr, fmt, sfx } from './common.js';
 import { stats } from './db.js';
-import LIFE from '../content/lifecycle.json';
-import INF from '../content/infpieces.json';
+import LIFE from '../content/lifecycle3d.json';
 
 
 export function mount(sig) {
@@ -13,24 +12,25 @@ const pills = [...soc.querySelectorAll('.sp')];
 /* the lifecycle infinity assembles itself from its 8 stage pieces (+ the DEV / OPS hubs), timed with the socials */
 function assemble() {
   const board = document.getElementById('board'); if (!board || board.dataset.asm) return; board.dataset.asm = 1;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const lc = board.querySelector('.lc'), wrap = document.createElement('div'); wrap.className = 'asm';
-  const order = ['plan', 'code', 'build', 'test', 'release', 'deploy', 'operate', 'monitor', 'devc', 'opsc'];
-  const R = (a, b) => a + Math.random() * (b - a);
-  const anims = order.map((n, k) => {
-    const q = INF.p.find(x => x.n === n), im = document.createElement('img');
-    im.src = `/img/inf/${n}.webp`; im.alt = ''; im.draggable = false;
-    Object.assign(im.style, { left: q.x / INF.W * 100 + '%', top: q.y / INF.H * 100 + '%', width: q.w / INF.W * 100 + '%', height: q.h / INF.H * 100 + '%' });
-    wrap.appendChild(im);
-    const cx = (q.x + q.w / 2) / INF.W - .5, cy = (q.y + q.h / 2) / INF.H - .5, hub = k > 7;
-    const from = hub ? `translate3d(0,0,-500px) scale(.4)`
-      : `translate3d(${cx * R(60, 90)}%,${cy * R(80, 120) - 40}%,${R(120, 260)}px) rotateX(${R(-55, 55)}deg) rotateY(${R(-60, 60)}deg) rotateZ(${R(-25, 25)}deg)`;
-    return im.animate([{ transform: from, opacity: 0, filter: 'blur(3px)' }, { opacity: 1, filter: 'blur(0)', offset: .45 }, { transform: 'none', opacity: 1, filter: 'blur(0)' }],
-      { duration: hub ? 650 : 900, delay: hub ? 8 * 95 + 250 : k * 95, easing: 'cubic-bezier(.2,.85,.25,1.08)', fill: 'backwards' });
-  });
-  board.appendChild(wrap); board.classList.add('assembling');
-  Promise.all(anims.map(a => a.finished)).then(() => { board.classList.remove('assembling'); wrap.remove(); }).catch(() => { board.classList.remove('assembling'); wrap.remove(); });
-  setTimeout(() => board.classList.contains('assembling') && (board.classList.remove('assembling'), wrap.remove()), 4000);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return void setTimeout(() => setLift(stage), 0);
+  const lc = board.querySelector('.lc');
+  // real 3D render (VP9 with alpha) where the browser can show transparent video; Safari keeps the piece animation
+  const v3 = document.createElement('video');
+  if (v3.canPlayType('video/webm; codecs="vp09.00.10.08"') && !/^((?!chrome|android).)*safari/i.test(navigator.userAgent)) {
+    Object.assign(v3, { muted: true, playsInline: true, preload: 'auto', src: '/media/inf/inf_assemble.webm?v=1' }); v3.className = 'asmv';
+    const [CW, CH] = LIFE.canvas, [OX, OY] = LIFE.crop;
+    const fit = () => { Object.assign(v3.style, { left: -OX / LIFE.w * 100 + '%', top: -OY / LIFE.h * 100 + '%', width: CW / LIFE.w * 100 + '%', height: CH / LIFE.h * 100 + '%' }); };
+    fit(); board.appendChild(v3); board.classList.add('assembling');
+    let done = false; const fin = () => { if (done) return; done = true; board.classList.remove('assembling'); setTimeout(() => setLift(stage), 120); v3.classList.add('out'); setTimeout(() => v3.remove(), 400); };
+    v3.addEventListener('ended', fin); v3.addEventListener('error', fin);
+    // sound designed on the render's own timing (piece landings + hub tones); started with the first video frame
+    const sndUrl = '/media/inf/inf_assemble.' + (new Audio().canPlayType('audio/ogg; codecs=vorbis') ? 'ogg' : 'mp3') + '?v=1'; sfx.preload(sndUrl);
+    v3.addEventListener('playing', () => sfx.file(sndUrl, 0.9), { once: true });
+    v3.play().catch(fin); setTimeout(() => { if (!done && v3.currentTime === 0) fin(); }, 2500); setTimeout(fin, 6000);
+    return;
+  }
+  setTimeout(() => setLift(stage), 500);
+  lc.animate([{ opacity: 0, transform: 'translateY(14px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' });
 }
 function revealSocials(withSound) {
   soc.classList.add('in'); assemble();
@@ -96,8 +96,17 @@ function place() {
   glow.setAttribute('d', pathD(START, end)); dots.setAttribute('d', pathD(START, end));
   prod.setAttribute('aria-valuenow', stage + 1);
 }
+// the active stage's piece lifts off the board: a pre-rendered still per stage, cross-faded over the base board
+const lifts = [...Array(8).keys()].map(i => { const im = new Image(); im.src = `/media/inf/inf_lift_${i}.webp?v=1`; return im.src; });
+let liftOn = -1;
+function setLift(s) {
+  if (s === liftOn || board.classList.contains('assembling') || !board.dataset.asm) return; liftOn = s;
+  const old = board.querySelector('.lift.on'), im = document.createElement('img'); im.className = 'lift'; im.alt = ''; im.src = lifts[s];
+  board.querySelector('.lc').after(im); const go = () => requestAnimationFrame(() => { im.classList.add('on'); if (old) { old.classList.remove('on'); setTimeout(() => old.remove(), 260); } });
+  im.decode ? im.decode().then(go, go) : go();
+}
 function setStage(s, fx) {
-  const prev = stage; stage = s;
+  const prev = stage; stage = s; setLift(s);
   stepsEl.forEach((el, i) => { el.className = i < s ? 'd' : i === s ? 'c' : ''; });
   stageTxt.textContent = `STAGE ${s + 1}/8 · ${NAMES[s]}`;
   const pl = document.getElementById('plab'); if (pl) pl.textContent = NAMES[s];

@@ -102,9 +102,9 @@ out('index.html', head({ title: `${SITE.name} — learn DevOps by playing`, desc
    <div class="bar"><span class="mono" style="font-size:13px;color:var(--muted)" id="stageTxt">STAGE 1/8 · PLAN</span><span class="pill-ok mono" id="okPill"></span>
     <div class="steps" id="steps">${'<i></i>'.repeat(8)}</div></div>
    <div class="board" id="board">
-    <img class="lc" src="/img/lifecycle.webp?v=2" alt="DevOps lifecycle: Plan, Code, Build, Test, Release, Deploy, Operate, Monitor" width="1836" height="989">
-    <svg class="fx" id="fx" viewBox="0 0 1836 989" preserveAspectRatio="none" aria-hidden="true">
-     <defs><linearGradient id="trg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1836" y2="0"><stop offset="0" stop-color="#1FA39A"/><stop offset="1" stop-color="#5FC9BF"/></linearGradient><filter id="blur"><feGaussianBlur stdDeviation="9"/></filter></defs>
+    <img class="lc" src="/media/inf/inf_board.webp?v=1" alt="DevOps lifecycle: Plan, Code, Build, Test, Release, Deploy, Operate, Monitor" width="1531" height="587">
+    <svg class="fx" id="fx" viewBox="0 0 1531 587" preserveAspectRatio="none" aria-hidden="true">
+     <defs><linearGradient id="trg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1531" y2="0"><stop offset="0" stop-color="#1FA39A"/><stop offset="1" stop-color="#5FC9BF"/></linearGradient><filter id="blur"><feGaussianBlur stdDeviation="9"/></filter></defs>
      <path id="trailGlow" d="" stroke="url(#trg)" stroke-width="40" fill="none" stroke-linecap="round" filter="url(#blur)" opacity=".85"/>
      <path id="trailDots" d="" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="3 26"/>
      <path id="track" d="" fill="none" stroke="none"/>

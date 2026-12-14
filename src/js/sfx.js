@@ -45,7 +45,7 @@ function noise({ t = 0, dur = 0.3, vol = 0.2, from = 400, to = 4000, q = 1.2, ty
   s.connect(fl).connect(g).connect(out()); s.start(now); s.stop(now + dur);
 }
 const N = n => 261.63 * Math.pow(2, n / 12); // semitones from C4
-let lastHover = 0;
+let lastHover = 0; const bufs = {};
 
 export const sfx = {
   get muted() { return muted; },
@@ -94,5 +94,12 @@ export const sfx = {
   flyStop() { if (!ok()) return; tone({ f: 120, f2: 72, type: 'sine', dur: 0.22, vol: 0.13, attack: 0.008, wet: false }); noise({ dur: 0.12, vol: 0.04, from: 900, to: 300, q: 1.2, type: 'lowpass' }); },
   flyRise(dur = 1.5) { if (!ok()) return; noise({ dur, vol: 0.17, from: 260, to: 3200, q: 0.6, type: 'lowpass' }); },
   flyLand() { if (!ok()) return; tone({ f: 95, f2: 55, type: 'sine', dur: 0.45, vol: 0.16, attack: 0.01 }); noise({ dur: 0.5, vol: 0.06, from: 1200, to: 200, q: 0.6, type: 'lowpass' }); },
+  // play a pre-made sound file through the same master (so the site's mute button applies); returns a stop function
+  file(url, vol = 1) { if (!ok()) return () => {}; let src = null, stopped = false;
+    (bufs[url] ||= fetch(url).then(r => r.arrayBuffer()).then(a => ctx.decodeAudioData(a))).then(b => { if (stopped) return; src = ctx.createBufferSource(); src.buffer = b; const g = ctx.createGain(); g.gain.value = vol; src.connect(g).connect(out(false)); src.start(); }).catch(() => {});
+    return () => { stopped = true; try { src?.stop(); } catch { } }; },
+  preload(url) { if (ctx) (bufs[url] ||= fetch(url).then(r => r.arrayBuffer()).then(a => ctx.decodeAudioData(a))).catch(() => {}); },
+  infLand(i = 0) { if (!ok()) return; tone({ f: 150 - i * 6, f2: 85, type: 'sine', dur: 0.16, vol: 0.12, attack: 0.004, wet: false }); noise({ dur: 0.09, vol: 0.05, from: 1400, to: 400, q: 0.9, type: 'lowpass' }); },
+  infLock() { if (!ok()) return; tone({ f: 110, f2: 55, type: 'sine', dur: 0.5, vol: 0.17, attack: 0.006 }); noise({ dur: 0.45, vol: 0.07, from: 2200, to: 250, q: 0.6, type: 'lowpass' }); },
   levelDone(stars) { if (!ok()) return; const seq = stars === 3 ? [0, 4, 7, 12, 16, 19, 24] : stars === 2 ? [0, 4, 7, 12] : [0, 3, 7]; seq.forEach((s, i) => bell(N(s + 12), 0.11 * i, 0.13, 1.1)); },
 };
