@@ -21,6 +21,7 @@ function rain() {
   // TOUCH: which attention touch is on (preview with ?touch=1..6, kept for the tab). 0 = calm rain only, 12 (default) = colour glint + cursor torch.
   const TOUCH = (() => { const q = new URLSearchParams(location.search).get('touch'); try { if (q != null) sessionStorage.setItem('touch', q); const v = q ?? sessionStorage.getItem('touch'); return v == null || v === '' ? 12 : +v || 0; } catch { return q == null ? 12 : +q || 0; } })();
   const t0 = performance.now(); let lastSy = scrollY, scrollE = 0; const pings = [];
+  const TW = 1800; let twAt = performance.now() + 1200;
   const GLOW = 2600; let glowAt = performance.now() + 2500, glowD = null, glowT = 0;
   const LAYERS = [ // size px, speed px/s, alpha
     { s: 22, v: 26, a: .45 }, { s: 32, v: 40, a: .7 }, { s: 44, v: 58, a: 1 },
@@ -78,6 +79,17 @@ function rain() {
       glowAt = now + 3500 + Math.random() * 2500;
     }
     if (glowD && now - glowT > GLOW) glowD = null;
+    // extra quiet twinkles: other marks light up and fade back on their own (max 3 at once, no growth)
+    if ((TOUCH === 1 || TOUCH === 12) && now > twAt) {
+      twAt = now + 1300 + Math.random() * 1200;
+      if (drops.filter(d => d.tw && now - d.tw < TW).length < 3) {
+        const pool = drops.filter(d => d.l > 0 && !d.land && d !== glowD && !(d.tw && now - d.tw < TW) && (() => { const q = d.y - sy * par(d.l); return q > H * .08 && q < H * .8; })());
+        if (pool.length) pool[Math.floor(Math.random() * pool.length)].tw = now;
+      }
+    }
+    // the mark under the cursor (from last frame's positions; front layers win)
+    let hov = null, hd = 1e9;
+    if (mx > -1e3) for (const d of drops) { if (d.sx == null) continue; const r = LAYERS[d.l].s * .6 + 6, q = Math.hypot(d.sx - mx, d.sy - my) - d.l * 4; if (q < r && q < hd) { hd = q; hov = d; } }
     for (const d of drops) {
       const L = LAYERS[d.l], s = L.s;
       if (!d.land) {
@@ -92,15 +104,15 @@ function rain() {
       const ry = d.y - sy; // the front layer sits on the page, back layers lag behind a little
       const py = d.l === 2 ? ry : y;
       if (py < -60 || py > H + 60) continue;
-      // the cursor gently pushes nearby marks aside
-      const dx = x - mx, dy = py - my, dist = Math.hypot(dx, dy), R = 120;
-      const tx = dist < R ? dx / dist * (R - dist) * .5 : 0, ty = dist < R ? dy / dist * (R - dist) * .5 : 0;
-      d.ox += (tx - d.ox) * Math.min(1, dt * 6); d.oy += (ty - d.oy) * Math.min(1, dt * 6);
+      // marks stay put under the cursor so one can be caught (no push-aside)
+      d.ox += -d.ox * Math.min(1, dt * 6); d.oy += -d.oy * Math.min(1, dt * 6);
       d.sx = x + d.ox; d.sy = py + d.oy;
       // h = how much the mark shows its real colour (0..1), lift = extra size
       let h = 0, lift = 0;
-      if ((TOUCH === 1 || TOUCH === 12) && d === glowD) { h = Math.sin(Math.PI * Math.min(1, (now - glowT) / GLOW)) ** 2; lift = .15 * h; }
-      if (TOUCH === 2 || TOUCH === 12) { const c = Math.max(0, 1 - dist / 190); d.h = (d.h || 0) + (c - (d.h || 0)) * Math.min(1, dt * 5); if (d.h > h) { h = d.h; lift = .1 * h; } }
+      if ((TOUCH === 1 || TOUCH === 12) && d === glowD) { h = Math.sin(Math.PI * Math.min(1, (now - glowT) / GLOW)) ** 2; }
+      if ((TOUCH === 1 || TOUCH === 12) && d.tw && now - d.tw < TW) h = Math.max(h, .85 * Math.sin(Math.PI * (now - d.tw) / TW) ** 2);
+      // only the single mark under the cursor lights up and grows
+      if (TOUCH === 2 || TOUCH === 12) { const c = d === hov ? 1 : 0; d.hv = (d.hv || 0) + (c - (d.hv || 0)) * Math.min(1, dt * 8); if (d.hv > .005) { h = Math.max(h, d.hv); lift = .35 * d.hv; } }
       if (TOUCH === 3) { const k = (now - t0) / 1000 - (d.l * .15 + (d.x / W) * .5); h = k < 0 ? 0 : k < .5 ? k / .5 : Math.max(0, 1 - (k - .5) / 2.2); }
       if (TOUCH === 4 && d === glowD) { h = .7 * Math.sin(Math.PI * Math.min(1, (now - glowT) / GLOW)); }
       if (TOUCH === 6) { h = scrollE * .8; lift = .1 * scrollE; }
