@@ -63,9 +63,11 @@ function renderCity(C) {
    <div class="cityscroll${mob ? ' mob' : ''}" id="cscroll"><div class="city${mob ? ' mob' : ''}" id="city">
     <img class="cstill" id="cstill" alt="" draggable="false">
     <div class="clabels" id="clabels">${video.levels.map((l, i) => { const m = C.mk.markers[i + 1]; if (!m) return '';
-      const p = progress.get(l.id), st = p ? p.stars : 0, r = Math.hypot(m.disc_edge[0] - m.disc[0], m.disc_edge[1] - m.disc[1]);
-      return `<a class="cpin${p ? ' done' : ''}${i === next ? ' next' : ''}" href="?v=${video.id}&l=${l.id}" data-i="${i}" style="--x:${pc(m.disc[0], W)};--y:${pc(m.disc[1], H)};--r:${pc(r, W)}" aria-label="Level ${i + 1}: ${l.title.en}">
-        <span class="ring"></span>${p ? '<span class="tick">✓</span>' : ''}${i === next ? `<span class="now mono">${B({ en: 'NOW', ar: 'دلوقتي' })}</span>` : ''}</a>
+      const p = progress.get(l.id), st = p ? p.stars : 0;
+      // ring = ellipse fitted to the sign's white rim in the render (cx, cy, axis a, axis b, angle), grown to sit just outside the metal edge
+      const g = m.ring || [m.disc[0], m.disc[1], 50, 50, 0], k = 1.3, big = Math.max(g[2], g[3]) * k;
+      return `<a class="cpin${p ? ' done' : ''}${i === next ? ' next' : ''}" href="?v=${video.id}&l=${l.id}" data-i="${i}" style="--x:${pc(g[0], W)};--y:${pc(g[1], H)};--r:${pc(big / 2.3, W)}" aria-label="Level ${i + 1}: ${l.title.en}">
+        <span class="ring" style="width:${(g[2] * k / big * 100).toFixed(2)}%;height:${(g[3] * k / big * 100).toFixed(2)}%;transform:translate(-50%,-50%) rotate(${g[4]}deg)"></span>${p ? '<span class="tick">✓</span>' : ''}${i === next ? `<span class="now mono">${B({ en: 'NOW', ar: 'دلوقتي' })}</span>` : ''}</a>
        <a class="cplate${p ? ' done' : ''}${i === next ? ' next' : ''}" href="?v=${video.id}&l=${l.id}" data-i="${i}" tabindex="-1" style="--x:${pc(m.plate[0], W)};--y:${pc(m.plate[1], H)}">
         <span class="clv mono">${B({ en: 'LEVEL ' + pad2(i + 1), ar: 'المستوى ' + (i + 1) })}</span><span class="cnm">${B(l.title)}</span>${st ? `<span class="st">${'<b>★</b>'.repeat(st)}${'★'.repeat(3 - st)}</span>` : ''}</a>`; }).join('')}</div>
     <div class="ccard" id="ccard" hidden></div>

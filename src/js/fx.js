@@ -19,6 +19,8 @@ function rain() {
   ];
   let W = 0, H = 0, dpr = 1, docH = 0, drops = [], ink = '#000', baseA = .07, mx = -1e4, my = -1e4;
   // shuffled bag: every mark shows once before any repeats, so the rain stays varied
+  // screen y = page y - scroll * par: the front layer sits on the page, back layers lag behind
+  const par = l => l === 2 ? 1 : 1 - (.75 + l * .125);
   let bag = [];
   const pick = () => {
     if (!bag.length) { bag = paths.map((_, i) => i); for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; } }
@@ -26,7 +28,9 @@ function rain() {
   };
   function spawn(d, top) {
     const L = LAYERS[d.l];
-    d.p = pick(); d.x = Math.random() * W; d.y = top ? -60 - Math.random() * 400 : Math.random() * docH;
+    // placed relative to what is on screen now, so the view is always fed (top: just above the view)
+    const scr = top ? -40 - Math.random() * H * .6 : -40 + Math.random() * (H + 40);
+    d.p = pick(); d.x = Math.random() * W; d.y = scr + scrollY * par(d.l);
     d.r = (Math.random() - .5) * .6; d.vr = (Math.random() - .5) * .25; d.sw = Math.random() * 6.28;
     d.v = L.v * (.85 + Math.random() * .3); d.land = 0; d.fade = 1; d.ox = 0; d.oy = 0;
   }
@@ -34,8 +38,8 @@ function rain() {
     dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
     cv.width = W * dpr; cv.height = H * dpr;
     docH = Math.max(document.documentElement.scrollHeight, H);
-    // about one mark per 100k px² of page, split over the three depths
-    const n = Math.round(Math.min(140, (W * docH) / 100000));
+    // marks are recycled around the viewport, so count them per screen, not per page
+    const n = Math.round(Math.min(40, (W * H) / 90000));
     while (drops.length < n) { const d = { l: drops.length % 3 }; spawn(d, false); drops.push(d); }
     drops.length = n;
     const cs = getComputedStyle(document.documentElement);
@@ -61,6 +65,8 @@ function rain() {
       if (!d.land) {
         d.y += d.v * dt; d.r += d.vr * dt; d.sw += dt * .7;
         if (d.y + s / 2 >= floor) { d.y = floor - s / 2; d.land = now; }
+        // fell out of the bottom of the view (or the view scrolled away): start again just above it
+        else { const q = d.y - sy * par(d.l); if (q > H + 80 || q < -H * .7) { spawn(d, true); continue; } }
       } else if (now - d.land > 2600) {
         d.fade -= dt * 1.2; if (d.fade <= 0) { spawn(d, true); continue; }
       }
