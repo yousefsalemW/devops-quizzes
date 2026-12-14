@@ -18,8 +18,8 @@ function rain() {
   const lum = h => { const n = parseInt(h.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255].map(v => { v /= 255; return v <= .04 ? v / 12.9 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
   const COL = TOOLS.map(t => t.c || '#1FA39A'), LUM = COL.map(lum);
   // one calm accent at a time: every few seconds a single mark takes its real colour, then settles back
-  // TOUCH: which attention touch is on (preview with ?touch=1..6, kept for the tab). 0 = calm rain only.
-  const TOUCH = (() => { const q = new URLSearchParams(location.search).get('touch'); try { if (q != null) sessionStorage.setItem('touch', q); return +(q ?? sessionStorage.getItem('touch') ?? 0) || 0; } catch { return +q || 0; } })();
+  // TOUCH: which attention touch is on (preview with ?touch=1..6, kept for the tab). 0 = calm rain only, 12 (default) = colour glint + cursor torch.
+  const TOUCH = (() => { const q = new URLSearchParams(location.search).get('touch'); try { if (q != null) sessionStorage.setItem('touch', q); const v = q ?? sessionStorage.getItem('touch'); return v == null || v === '' ? 12 : +v || 0; } catch { return q == null ? 12 : +q || 0; } })();
   const t0 = performance.now(); let lastSy = scrollY, scrollE = 0; const pings = [];
   const GLOW = 2600; let glowAt = performance.now() + 2500, glowD = null, glowT = 0;
   const LAYERS = [ // size px, speed px/s, alpha
@@ -47,7 +47,7 @@ function rain() {
     cv.width = W * dpr; cv.height = H * dpr;
     docH = Math.max(document.documentElement.scrollHeight, H);
     // marks are recycled around the viewport, so count them per screen, not per page
-    const n = Math.round(Math.min(40, (W * H) / 90000));
+    const n = Math.round(Math.min(60, (W * H) / 58000));
     while (drops.length < n) { const d = { l: drops.length % 3 }; spawn(d, false); drops.push(d); }
     drops.length = n;
     const cs = getComputedStyle(document.documentElement);
@@ -70,7 +70,7 @@ function rain() {
     ctx.fillStyle = ink;
     // 6: scrolling energises the rain for a moment
     const vs = Math.abs(sy - lastSy) / Math.max(dt, .001); lastSy = sy; scrollE = Math.max(scrollE * Math.exp(-dt * 3), Math.min(1, vs / 1800));
-    if ((TOUCH === 1 || TOUCH === 4) && now > glowAt && !glowD) {
+    if ((TOUCH === 1 || TOUCH === 4 || TOUCH === 12) && now > glowAt && !glowD) {
       const dark = document.documentElement.dataset.theme === 'dark';
       const pool = drops.filter(d => d.l > 0 && !d.land && (() => { const q = d.y - sy * par(d.l); return q > H * .12 && q < H * .6; })()
         && (dark ? LUM[d.p] > .06 : LUM[d.p] < .7));
@@ -99,8 +99,8 @@ function rain() {
       d.sx = x + d.ox; d.sy = py + d.oy;
       // h = how much the mark shows its real colour (0..1), lift = extra size
       let h = 0, lift = 0;
-      if (TOUCH === 1 && d === glowD) { h = Math.sin(Math.PI * Math.min(1, (now - glowT) / GLOW)) ** 2; lift = .15 * h; }
-      if (TOUCH === 2) { const c = Math.max(0, 1 - dist / 190); d.h = (d.h || 0) + (c - (d.h || 0)) * Math.min(1, dt * 5); h = d.h; lift = .1 * h; }
+      if ((TOUCH === 1 || TOUCH === 12) && d === glowD) { h = Math.sin(Math.PI * Math.min(1, (now - glowT) / GLOW)) ** 2; lift = .15 * h; }
+      if (TOUCH === 2 || TOUCH === 12) { const c = Math.max(0, 1 - dist / 190); d.h = (d.h || 0) + (c - (d.h || 0)) * Math.min(1, dt * 5); if (d.h > h) { h = d.h; lift = .1 * h; } }
       if (TOUCH === 3) { const k = (now - t0) / 1000 - (d.l * .15 + (d.x / W) * .5); h = k < 0 ? 0 : k < .5 ? k / .5 : Math.max(0, 1 - (k - .5) / 2.2); }
       if (TOUCH === 4 && d === glowD) { h = .7 * Math.sin(Math.PI * Math.min(1, (now - glowT) / GLOW)); }
       if (TOUCH === 6) { h = scrollE * .8; lift = .1 * scrollE; }
@@ -111,6 +111,14 @@ function rain() {
       if (h > .01) { const dark = document.documentElement.dataset.theme === 'dark', okc = dark ? LUM[d.p] > .06 : LUM[d.p] < .7;
         ctx.globalAlpha = (baseA * L.a + (.55 - baseA * L.a) * h) * d.fade * intro; ctx.fillStyle = okc ? COL[d.p] : '#1FA39A'; ctx.fill(paths[d.p]); }
       ctx.restore();
+      // the glinting mark also shows its tool name, small and quiet, so visitors learn the names
+      if (d === glowD && (TOUCH === 1 || TOUCH === 12) && h > .02) {
+        const rt = d.sx > W - 140; ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.font = '600 12px JBM, ui-monospace, monospace'; ctx.textBaseline = 'middle'; ctx.textAlign = rt ? 'right' : 'left';
+        ctx.globalAlpha = .75 * h * d.fade; ctx.fillStyle = ink;
+        ctx.fillText(TOOLS[d.p].t, d.sx + (rt ? -1 : 1) * (s * (1 + lift) / 2 + 8), d.sy);
+        ctx.restore();
+      }
     }
     if (TOUCH === 5) { // faint pipeline lines between nearby marks
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.strokeStyle = '#1FA39A'; ctx.lineWidth = 1;
