@@ -678,7 +678,7 @@ html[dir=rtl] .sp::before{clip-path:inset(0 0 0 100%)}
 .cplate.done .clv{color:#1FA39A}
 .cplate.next{box-shadow:0 0 0 2px #1FA39A,0 6px 14px -6px rgba(0,0,0,.55)}
 .cplate:hover,.cplate:focus-visible{transform:translate(-50%,-25%) translateY(-3px)}
-.ccard{position:absolute;z-index:5;width:300px;transform:translate(-50%,24px);background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;animation:ccin .18s ease}
+.ccard{position:absolute;z-index:5;width:300px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;animation:ccin .18s ease}
 .ccard.flipx{transform:translate(-100%,24px)}.ccard.flipy{transform:translate(-50%,calc(-100% - 30px))}.ccard.flipx.flipy{transform:translate(-100%,calc(-100% - 30px))}
 @keyframes ccin{from{opacity:0}to{opacity:1}}
 .ccard img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
@@ -719,3 +719,4 @@ html[dir=rtl] .sp::before{clip-path:inset(0 0 0 100%)}
 .board.m3d svg.fx #trailGlow{opacity:.45}
 .board.m3d svg.fx #trailDots{stroke-width:6}
 .board:not(.m3d) .plab{display:none}
+.city .cpin,.city .cplate{transition:opacity .2s ease,transform .2s ease}.city.focus .cpin:not(.on),.city.focus .cplate:not(.on){opacity:.4}

@@ -106,11 +106,19 @@ function renderCity(C) {
   const show = i => { clearTimeout(hideT); const l = video.levels[i], m = C.mk.markers[i + 1], t0 = Math.min(...l.pool.map(q => q.t).filter(x => x != null)), ch = [...video.chapters].reverse().find(c => c.s <= t0) || video.chapters[i], at = isFinite(t0) ? t0 : (ch ? ch.s : 0); if (!l || !m) return;
     card.innerHTML = `${ch?.img ? `<img src="${ch.img}" alt="" loading="lazy">` : ''}<div class="cc"><div class="k mono">${B({ en: `STATION ${pad2(i + 1)}`, ar: `المحطة ${i + 1}` })}${` · ${B({ en: 'VIDEO', ar: 'الفيديو' })} ${ts(at)}`}</div>
       <h4>${B(l.title)}</h4><div class="row"><a class="btn" href="?v=${video.id}&l=${l.id}">${B({ en: 'Start', ar: 'ابدأ' })} <span class="arr">→</span></a>${video.youtube ? `<button class="btn ghost" id="ccw">▶ ${B({ en: 'Watch', ar: 'اتفرّج' })}</button>` : ''}</div></div>`;
-    const x = m.plate[0] / W, y = m.plate[1] / H; card.style.left = (x * 100) + '%'; card.style.top = (y * 100) + '%';
-    card.classList.toggle('flipx', x > .62); card.classList.toggle('flipy', y > .55); card.hidden = false;
+    // dock the card in an empty corner of the map so it never covers another level
+    card.hidden = false; card.classList.remove('flipx', 'flipy');
+    const cr = city.getBoundingClientRect(), cw = card.offsetWidth, chh = card.offsetHeight, pad = Math.max(12, cr.width * .02);
+    const marks = [...city.querySelectorAll('.cpin,.cplate')].map(e => e.getBoundingClientRect()).map(r => [r.left - cr.left - 8, r.top - cr.top - 8, r.right - cr.left + 8, r.bottom - cr.top + 8]);
+    const left = m.plate[0] / W < .5, spots = [[!left, true], [left, true], [!left, false], [left, false]].map(([r, t]) => [r ? cr.width - pad - cw : pad, t ? pad : cr.height - pad - chh]);
+    const free = ([x0, y0]) => !marks.some(([a, b, c, d]) => x0 < c && x0 + cw > a && y0 < d && y0 + chh > b);
+    const [cx, cy] = spots.find(free) || spots[0];
+    card.style.left = cx + 'px'; card.style.top = cy + 'px';
+    // focus: the hovered level stays bright, the rest step back a little
+    city.classList.add('focus'); city.querySelectorAll('.cpin,.cplate').forEach(e => e.classList.toggle('on', +e.dataset.i === i));
     const w = document.getElementById('ccw'); if (w) w.onclick = e => { e.preventDefault(); watch(at); };
   };
-  const hide = () => { hideT = setTimeout(() => { card.hidden = true; }, 160); };
+  const hide = () => { hideT = setTimeout(() => { card.hidden = true; city.classList.remove('focus'); }, 900); };
   city.querySelectorAll('.cpin,.cplate').forEach(n => { n.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse') return; sfx.hoverPitch(+n.dataset.i); show(+n.dataset.i); }); n.addEventListener('pointerleave', hide); n.addEventListener('focus', () => show(+n.dataset.i)); });
   card.addEventListener('pointerenter', () => clearTimeout(hideT)); card.addEventListener('pointerleave', hide);
   if (mob) { const sc = document.getElementById('cscroll'), tgt = city.querySelector('.cpin.next') || city.querySelector('.cpin');
