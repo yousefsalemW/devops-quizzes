@@ -64,7 +64,9 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !new URLSearchPar
       setTimeout(end, 2600);
     };
     v.onerror = end; setTimeout(end, 6000);
-    v.src = `/media/intro.webp?${Date.now()}`;      // fresh URL so the animation restarts every visit
+    // a fresh object URL restarts the animation every visit, while the bytes come from the HTTP cache
+    fetch('/media/intro.webp?v=1').then(r => { if (!r.ok) throw 0; return r.blob(); })
+      .then(b => { v.src = URL.createObjectURL(b); }).catch(() => { v.src = `/media/intro.webp?${Date.now()}`; });
   };
   document.getElementById('skip').addEventListener('click', end);
   go(); // sound joins in if the browser already allows it (it does after the visitor's first click on the site)
@@ -109,7 +111,10 @@ function place() {
   prod.setAttribute('aria-valuenow', stage + 1);
 }
 // the active stage's piece lifts off the board: a pre-rendered still per stage, cross-faded over the base board
-const lifts = [...Array(8).keys()].map(i => { const im = new Image(); im.src = `/media/inf/inf_lift_${i}.webp?v=1`; return im.src; });
+const lifts = [...Array(8).keys()].map(i => `/media/inf/inf_lift_${i}.webp?v=1`);
+// stage 1 is needed right after the assembly; the other stills load once the page is quiet
+new Image().src = lifts[0];
+setTimeout(() => (window.requestIdleCallback || setTimeout)(() => lifts.slice(1).forEach(u => { new Image().src = u; })), 3500);
 let liftOn = -1, liftTok = 0;
 const liftEls = [0, 1].map(() => { const im = document.createElement('img'); im.className = 'lift'; im.alt = ''; im.draggable = false; return im; });
 function setLift(s) {
