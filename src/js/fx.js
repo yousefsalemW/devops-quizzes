@@ -87,9 +87,9 @@ function rain() {
         if (pool.length) pool[Math.floor(Math.random() * pool.length)].tw = now;
       }
     }
-    // the mark under the cursor (from last frame's positions; front layers win)
+    // the mark under the cursor, judged by where it would be without the push (it lights up while it moves away)
     let hov = null, hd = 1e9;
-    if (mx > -1e3) for (const d of drops) { if (d.sx == null) continue; const r = LAYERS[d.l].s * .6 + 6, q = Math.hypot(d.sx - mx, d.sy - my) - d.l * 4; if (q < r && q < hd) { hd = q; hov = d; } }
+    if (mx > -1e3) for (const d of drops) { if (d.bx == null) continue; const r = LAYERS[d.l].s * .6 + 10, q = Math.hypot(d.bx - mx, d.by - my) - d.l * 4; if (q < r && q < hd) { hd = q; hov = d; } }
     for (const d of drops) {
       const L = LAYERS[d.l], s = L.s;
       if (!d.land) {
@@ -104,8 +104,11 @@ function rain() {
       const ry = d.y - sy; // the front layer sits on the page, back layers lag behind a little
       const py = d.l === 2 ? ry : y;
       if (py < -60 || py > H + 60) continue;
-      // marks stay put under the cursor so one can be caught (no push-aside)
-      d.ox += -d.ox * Math.min(1, dt * 6); d.oy += -d.oy * Math.min(1, dt * 6);
+      // the cursor gently pushes nearby marks aside (the one under it also lights up, see hov)
+      const dx = x - mx, dy = py - my, dist = Math.hypot(dx, dy), R = 120;
+      const tx = dist < R ? dx / (dist || 1) * (R - dist) * .5 : 0, ty = dist < R ? dy / (dist || 1) * (R - dist) * .5 : 0;
+      d.ox += (tx - d.ox) * Math.min(1, dt * 6); d.oy += (ty - d.oy) * Math.min(1, dt * 6);
+      d.bx = x; d.by = py;
       d.sx = x + d.ox; d.sy = py + d.oy;
       // h = how much the mark shows its real colour (0..1), lift = extra size
       let h = 0, lift = 0;
