@@ -167,15 +167,32 @@ function nav() {
 
 /* ---------------- 3. social pills: brand fill, handle roll, slight magnet ---------------- */
 function pills() {
+  // one pill stays active while the pointer moves down the list: the gaps between pills belong to the
+  // nearest pill, so the hover never drops out between them (no dip / flicker while sweeping)
+  if (fine && !reduce) document.querySelectorAll('.soc:not([data-fx])').forEach(soc => {
+    soc.dataset.fx = 1; let on = null;
+    const set = a => { if (a === on) return; on?.classList.remove('hov'); on = a; a?.classList.add('hov'); };
+    soc.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      let best = null, bd = 1e9;
+      for (const a of soc.querySelectorAll('.sp')) { const r = a.getBoundingClientRect(); if (e.clientX < r.left - 12 || e.clientX > r.right + 12) continue;
+        const d = e.clientY < r.top ? r.top - e.clientY : e.clientY > r.bottom ? e.clientY - r.bottom : 0; if (d < bd) { bd = d; best = a; } }
+      set(bd <= 24 ? best : null);
+    });
+    soc.addEventListener('pointerleave', () => set(null));
+  });
+  // magnet: the active pill leans a few px toward the cursor. It uses the `translate` property, eased per
+  // frame in JS, so the spring on `transform: scale()` is not restarted by every mouse move (no wobble)
   document.querySelectorAll('.sp:not([data-fx])').forEach(a => {
     a.dataset.fx = 1;
     if (!fine || reduce) return;
-    a.addEventListener('pointermove', e => {
-      const r = a.getBoundingClientRect();
-      a.style.setProperty('--mx', ((e.clientX - r.left) / r.width - .5) * 8 + 'px');
-      a.style.setProperty('--my', ((e.clientY - r.top) / r.height - .5) * 6 + 'px');
-    });
-    a.addEventListener('pointerleave', () => { a.style.setProperty('--mx', '0px'); a.style.setProperty('--my', '0px'); });
+    let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+    const tick = () => { cx += (tx - cx) * .2; cy += (ty - cy) * .2;
+      if (Math.abs(tx - cx) + Math.abs(ty - cy) < .05 && !tx && !ty) { cx = cy = 0; a.style.translate = ''; raf = 0; return; }
+      a.style.translate = `${cx.toFixed(2)}px ${cy.toFixed(2)}px`; raf = requestAnimationFrame(tick); };
+    const go = () => { if (!raf && a.closest('.soc.ready')) raf = requestAnimationFrame(tick); };
+    a.addEventListener('pointermove', e => { const r = a.getBoundingClientRect(); tx = ((e.clientX - r.left) / r.width - .5) * 8; ty = ((e.clientY - r.top) / r.height - .5) * 6; go(); });
+    a.addEventListener('pointerleave', () => { tx = ty = 0; go(); });
   });
 }
 

@@ -45,7 +45,7 @@ function assemble(again) {
   lc.animate([{ opacity: 0, transform: 'translateY(14px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' });
 }
 function revealSocials(withSound) {
-  soc.classList.add('in'); assemble();
+  soc.classList.add('in'); setTimeout(() => soc.classList.add('ready'), 1700); assemble();
   if (withSound) pills.forEach((p, i) => setTimeout(() => sfx.drop(i), 150 + i * 80));
 }
 pills.forEach((p, i) => {

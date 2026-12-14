@@ -156,9 +156,9 @@ html[dir=rtl] .sp{transform-origin:0 50%}
 .sp img{width:30px;height:30px;object-fit:contain}
 .sp.sm{font-size:13.5px;padding:8px 12px}.sp.sm img{width:24px;height:24px}
 .sp .go{margin-inline-start:auto;font-size:12px;color:var(--gold);opacity:0;transition:opacity .2s}
-.sp:hover,.sp:focus-visible{transform:scale(1.1);border-color:var(--gold-fill);box-shadow:var(--shadow-lg);background:var(--raised);z-index:2}
-.sp:hover .go{opacity:1}
-.sp:hover+.sp,.sp:has(+.sp:hover){transform:scale(1.04)}
+.sp:is(:hover,.hov),.sp:focus-visible{transform:scale(1.1);border-color:var(--gold-fill);box-shadow:var(--shadow-lg);background:var(--raised);z-index:2}
+.sp:is(:hover,.hov) .go{opacity:1}
+.sp:is(:hover,.hov)+.sp,.sp:has(+.sp:is(:hover,.hov)){transform:scale(1.04)}
 .soc.in .sp{opacity:1;translate:0 0;transition-delay:0s,0s,0s,calc(var(--i)*80ms + 150ms),calc(var(--i)*80ms + 150ms)}
 [data-theme=dark] .sp img[src*="/x."]{filter:invert(1) brightness(1.1)}
 .hr{height:1px;background:var(--line2);margin:6px 4px}
@@ -504,7 +504,7 @@ body::before{display:none}
 @keyframes burst{0%{box-shadow:0 0 0 0 rgba(31,163,154,.7);opacity:1;transform:translate(-50%,-50%) scale(.3)}100%{box-shadow:0 0 0 40px rgba(31,163,154,0);opacity:0;transform:translate(-50%,-50%) scale(1.4)}}
 .spark{box-shadow:none;background:var(--gold-fill)}
 .sp{background:var(--slate);color:var(--on-slate);border-color:var(--slate)}
-.sp:hover,.sp:focus-visible{background:var(--slate);border-color:var(--gold-fill)}
+.sp:is(:hover,.hov),.sp:focus-visible{background:var(--slate);border-color:var(--gold-fill)}
 .sp .go{color:var(--gold-fill)}
 [data-theme=light] .sp img[src$="/x.webp"]{filter:invert(1)}
 .seg button.on{background:var(--slate);color:var(--on-slate)}
@@ -578,18 +578,19 @@ html[dir=rtl] .ddmenu a::before{content:'<'}
 .sp{position:relative;isolation:isolate;overflow:hidden;--bc:var(--gold-fill)}
 .sp::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--bc);clip-path:inset(0 100% 0 0);transition:clip-path .42s cubic-bezier(.6,0,.2,1)}
 html[dir=rtl] .sp::before{clip-path:inset(0 0 0 100%)}
-.sp:hover::before,.sp:focus-visible::before{clip-path:inset(0 0 0 0)}
-.sp:hover,.sp:focus-visible{color:#fff;transform:translate(var(--mx,0px),var(--my,0px)) scale(1.1)}
+.sp:is(:hover,.hov)::before,.sp:focus-visible::before{clip-path:inset(0 0 0 0)}
+.sp:is(:hover,.hov),.sp:focus-visible{color:#fff;transform:scale(1.1)}
+.soc.ready .sp{transition:transform .22s cubic-bezier(.3,1.5,.5,1),box-shadow .2s,border-color .2s,opacity .5s,color .2s}
 .sp img{transition:transform .45s cubic-bezier(.3,1.4,.5,1),background .3s;border-radius:50%}
-.sp:hover img{transform:rotateY(360deg);background:#fff;padding:3px}
+.sp:is(:hover,.hov) img{transform:rotateY(360deg);background:#fff;box-shadow:0 0 0 3px #fff}
 .sp .rl{display:block;flex:none;overflow:hidden;height:1.5em;line-height:1.5em}
 .sp .rl>span{display:block;transition:transform .38s cubic-bezier(.6,0,.2,1)}
 .sp .rl>span::after{content:attr(data-t);display:block}
-.sp:hover .rl>span{transform:translateY(-1.5em)}
-.sp:hover .go,.sp:focus-visible .go{color:#fff}
+.sp:is(:hover,.hov) .rl>span{transform:translateY(-1.5em)}
+.sp:is(:hover,.hov) .go,.sp:focus-visible .go{color:#fff}
 .sp[data-soc=portfolio]{--bc:#1FA39A}.sp[data-soc=youtube]{--bc:#E62117}.sp[data-soc=linkedin]{--bc:#0A66C2}.sp[data-soc=github]{--bc:#24292F}
 .sp[data-soc=instagram]{--bc:linear-gradient(90deg,#F58529,#DD2A7B 50%,#8134AF)}.sp[data-soc=tiktok]{--bc:#111}.sp[data-soc=x]{--bc:#111}.sp[data-soc=facebook]{--bc:#1877F2}
-.sp:hover img[src*="/x."],.sp:hover img[src$="/x.webp"]{filter:none!important}
+.sp:is(:hover,.hov) img[src*="/x."],.sp:is(:hover,.hov) img[src$="/x.webp"]{filter:none!important}
 
 /* character: lifts a little on hover */
 .mewrap{position:relative;flex:none;margin-bottom:-40px;transform-origin:50% 100%;transition:scale .35s cubic-bezier(.3,1.4,.5,1)}
@@ -598,7 +599,7 @@ html[dir=rtl] .sp::before{clip-path:inset(0 0 0 100%)}
 .side .mewrap .me{transform-origin:50% 100%;animation:breathe 4.2s ease-in-out infinite}
 @keyframes breathe{0%,100%{scale:1 1}50%{scale:1.004 1.009}}
 @media (max-width:1100px){.mewrap{margin-bottom:0}}
-@media (prefers-reduced-motion:reduce){.sp:hover img{transform:none}.mewrap:hover{scale:1}}
+@media (prefers-reduced-motion:reduce){.sp:is(:hover,.hov) img{transform:none}.mewrap:hover{scale:1}}
 
 /* ===== infinity assembly on open (13 Dec 2026) ===== */
 .board .asm{position:absolute;inset:0;perspective:1400px;pointer-events:none;z-index:1}
