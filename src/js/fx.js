@@ -14,6 +14,14 @@ function rain() {
   document.body.prepend(cv);
   const ctx = cv.getContext('2d');
   const paths = TOOLS.map(t => new Path2D(t.d));
+  // brand colour per mark, and its luminance (to skip marks that would vanish on the current theme)
+  const lum = h => { const n = parseInt(h.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255].map(v => { v /= 255; return v <= .04 ? v / 12.9 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+  const COL = TOOLS.map(t => t.c || '#1FA39A'), LUM = COL.map(lum);
+  // one calm accent at a time: every few seconds a single mark takes its real colour, then settles back
+  // TOUCH: which attention touch is on (preview with ?touch=1..6, kept for the tab). 0 = calm rain only.
+  const TOUCH = (() => { const q = new URLSearchParams(location.search).get('touch'); try { if (q != null) sessionStorage.setItem('touch', q); return +(q ?? sessionStorage.getItem('touch') ?? 0) || 0; } catch { return +q || 0; } })();
+  const t0 = performance.now(); let lastSy = scrollY, scrollE = 0; const pings = [];
+  const GLOW = 2600; let glowAt = performance.now() + 2500, glowD = null, glowT = 0;
   const LAYERS = [ // size px, speed px/s, alpha
     { s: 22, v: 26, a: .45 }, { s: 32, v: 40, a: .7 }, { s: 44, v: 58, a: 1 },
   ];
@@ -60,6 +68,16 @@ function rain() {
     const floor = foot ? foot.getBoundingClientRect().top + sy : docH;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = ink;
+    // 6: scrolling energises the rain for a moment
+    const vs = Math.abs(sy - lastSy) / Math.max(dt, .001); lastSy = sy; scrollE = Math.max(scrollE * Math.exp(-dt * 3), Math.min(1, vs / 1800));
+    if ((TOUCH === 1 || TOUCH === 4) && now > glowAt && !glowD) {
+      const dark = document.documentElement.dataset.theme === 'dark';
+      const pool = drops.filter(d => d.l > 0 && !d.land && (() => { const q = d.y - sy * par(d.l); return q > H * .12 && q < H * .6; })()
+        && (dark ? LUM[d.p] > .06 : LUM[d.p] < .7));
+      if (pool.length) { glowD = pool[Math.floor(Math.random() * pool.length)]; glowT = now; if (TOUCH === 4) pings.push({ d: glowD, t: now }); }
+      glowAt = now + 3500 + Math.random() * 2500;
+    }
+    if (glowD && now - glowT > GLOW) glowD = null;
     for (const d of drops) {
       const L = LAYERS[d.l], s = L.s;
       if (!d.land) {
@@ -78,11 +96,33 @@ function rain() {
       const dx = x - mx, dy = py - my, dist = Math.hypot(dx, dy), R = 120;
       const tx = dist < R ? dx / dist * (R - dist) * .5 : 0, ty = dist < R ? dy / dist * (R - dist) * .5 : 0;
       d.ox += (tx - d.ox) * Math.min(1, dt * 6); d.oy += (ty - d.oy) * Math.min(1, dt * 6);
+      d.sx = x + d.ox; d.sy = py + d.oy;
+      // h = how much the mark shows its real colour (0..1), lift = extra size
+      let h = 0, lift = 0;
+      if (TOUCH === 1 && d === glowD) { h = Math.sin(Math.PI * Math.min(1, (now - glowT) / GLOW)) ** 2; lift = .15 * h; }
+      if (TOUCH === 2) { const c = Math.max(0, 1 - dist / 190); d.h = (d.h || 0) + (c - (d.h || 0)) * Math.min(1, dt * 5); h = d.h; lift = .1 * h; }
+      if (TOUCH === 3) { const k = (now - t0) / 1000 - (d.l * .15 + (d.x / W) * .5); h = k < 0 ? 0 : k < .5 ? k / .5 : Math.max(0, 1 - (k - .5) / 2.2); }
+      if (TOUCH === 4 && d === glowD) { h = .7 * Math.sin(Math.PI * Math.min(1, (now - glowT) / GLOW)); }
+      if (TOUCH === 6) { h = scrollE * .8; lift = .1 * scrollE; }
+      const intro = TOUCH === 3 ? Math.min(1, Math.max(0, ((now - t0) / 1000 - (d.l * .15 + (d.x / W) * .5)) / .5)) : 1;
       ctx.save();
-      ctx.globalAlpha = baseA * L.a * d.fade;
-      ctx.translate(x + d.ox, py + d.oy); ctx.rotate(d.land ? 0 : d.r); ctx.scale(s / 24, s / 24); ctx.translate(-12, -12);
-      ctx.fill(paths[d.p]);
+      ctx.translate(d.sx, d.sy + (TOUCH === 3 ? (1 - intro) * -30 : 0)); ctx.rotate(d.land ? 0 : d.r * (1 - h)); ctx.scale(s / 24 * (1 + lift), s / 24 * (1 + lift)); ctx.translate(-12, -12);
+      ctx.globalAlpha = baseA * L.a * d.fade * (1 - h) * intro; ctx.fillStyle = ink; ctx.fill(paths[d.p]);
+      if (h > .01) { const dark = document.documentElement.dataset.theme === 'dark', okc = dark ? LUM[d.p] > .06 : LUM[d.p] < .7;
+        ctx.globalAlpha = (baseA * L.a + (.55 - baseA * L.a) * h) * d.fade * intro; ctx.fillStyle = okc ? COL[d.p] : '#1FA39A'; ctx.fill(paths[d.p]); }
       ctx.restore();
+    }
+    if (TOUCH === 5) { // faint pipeline lines between nearby marks
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.strokeStyle = '#1FA39A'; ctx.lineWidth = 1;
+      const v = drops.filter(d => d.sy > -40 && d.sy < H + 40 && d.l > 0);
+      for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) {
+        const a = v[i], b = v[j], dd = Math.hypot(a.sx - b.sx, a.sy - b.sy); if (dd > 230) continue;
+        ctx.globalAlpha = (1 - dd / 230) * .22 * a.fade * b.fade; ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke(); }
+    }
+    if (TOUCH === 4) { // a soft sonar ring from the chosen mark
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.strokeStyle = '#1FA39A'; ctx.lineWidth = 1.5;
+      for (let i = pings.length - 1; i >= 0; i--) { const p = pings[i], k = (now - p.t) / 1800; if (k > 1) { pings.splice(i, 1); continue; }
+        ctx.globalAlpha = .45 * (1 - k); ctx.beginPath(); ctx.arc(p.d.sx, p.d.sy, 14 + k * 70, 0, 6.283); ctx.stroke(); }
     }
     requestAnimationFrame(frame);
   }
