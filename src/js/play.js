@@ -81,7 +81,7 @@ function renderCity(C) {
   const end = () => { if (ended) return; ended = true; cityPlayed = true; city.classList.add('shown'); vid.pause(); setTimeout(() => intro.remove(), 700); };
   if (reduceMotion || cityPlayed || mob) { intro.remove(); ended = true; city.classList.add('shown', 'instant'); }
   else {
-    const small = city.clientWidth < 900 || (navigator.connection && /2g|slow/.test(navigator.connection.effectiveType || ''));
+    const small = city.clientWidth * (devicePixelRatio || 1) < 1400 || (navigator.connection && /2g|slow/.test(navigator.connection.effectiveType || ''));
     vid.poster = `${C.dir}poster${th()}.webp`;
     vid.innerHTML = small ? `<source src="${C.dir}flythrough_720p${th()}.mp4" type="video/mp4">`
       : `<source src="${C.dir}flythrough_1080p${th()}.mp4" type="video/mp4">`;
