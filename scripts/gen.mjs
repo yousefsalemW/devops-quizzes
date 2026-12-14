@@ -99,7 +99,7 @@ out('index.html', head({ title: `${SITE.name} — learn DevOps by playing`, desc
   <h1>${L({ en: 'Ship the product<br><em>through <span class="ul">every<svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2,8 C25,2 60,1 98,6" stroke="var(--orange)" stroke-width="3.2" fill="none" stroke-linecap="round"/></svg></span> stage.</em>', ar: 'وصّل الـ product<br><em>لكل <span class="ul">مرحلة<svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2,8 C25,2 60,1 98,6" stroke="var(--orange)" stroke-width="3.2" fill="none" stroke-linecap="round"/></svg></span>.</em>' })}</h1>
   <p class="lead">${L({ en: 'Drag the box around the DevOps lifecycle and watch your app grow at every stage — then test yourself on each video.', ar: 'اسحب الصندوق على مراحل الـ DevOps Lifecycle وشوف التطبيق بيكبر في كل مرحلة — وبعدين اختبر نفسك في كل فيديو.' })}</p>
   <div class="game" id="game">
-   <div class="bar"><span class="mono" style="font-size:13px;color:var(--muted)" id="stageTxt">STAGE 1/8 · PLAN</span><span class="pill-ok mono" id="okPill"></span>
+   <div class="bar"><div class="lcmode mono" id="lcMode" role="group" aria-label="Board style"><button type="button" data-m="2d" aria-pressed="false">2D</button><button type="button" data-m="3d" aria-pressed="true">3D</button></div><span class="mono" style="font-size:13px;color:var(--muted)" id="stageTxt">STAGE 1/8 · PLAN</span><span class="pill-ok mono" id="okPill"></span>
     <div class="steps" id="steps">${'<i></i>'.repeat(8)}</div></div>
    <div class="board" id="board">
     <img class="lc" src="/media/inf/inf_board.webp?v=1" alt="DevOps lifecycle: Plan, Code, Build, Test, Release, Deploy, Operate, Monitor" width="1531" height="587">

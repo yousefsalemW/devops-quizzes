@@ -18,7 +18,12 @@ function rain() {
     { s: 22, v: 26, a: .45 }, { s: 32, v: 40, a: .7 }, { s: 44, v: 58, a: 1 },
   ];
   let W = 0, H = 0, dpr = 1, docH = 0, drops = [], ink = '#000', baseA = .07, mx = -1e4, my = -1e4;
-  const pick = () => Math.floor(Math.random() * paths.length);
+  // shuffled bag: every mark shows once before any repeats, so the rain stays varied
+  let bag = [];
+  const pick = () => {
+    if (!bag.length) { bag = paths.map((_, i) => i); for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; } }
+    return bag.pop();
+  };
   function spawn(d, top) {
     const L = LAYERS[d.l];
     d.p = pick(); d.x = Math.random() * W; d.y = top ? -60 - Math.random() * 400 : Math.random() * docH;
@@ -29,8 +34,8 @@ function rain() {
     dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
     cv.width = W * dpr; cv.height = H * dpr;
     docH = Math.max(document.documentElement.scrollHeight, H);
-    // sparse: about one mark per 160k px² of page, split over the three depths
-    const n = Math.round(Math.min(90, (W * docH) / 160000));
+    // about one mark per 100k px² of page, split over the three depths
+    const n = Math.round(Math.min(140, (W * docH) / 100000));
     while (drops.length < n) { const d = { l: drops.length % 3 }; spawn(d, false); drops.push(d); }
     drops.length = n;
     const cs = getComputedStyle(document.documentElement);

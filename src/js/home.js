@@ -1,6 +1,10 @@
 import { store, tr, fmt, sfx } from './common.js';
 import { stats } from './db.js';
-import LIFE from '../content/lifecycle3d.json';
+import LIFE3 from '../content/lifecycle3d.json';
+import LIFE2 from '../content/lifecycle.json';
+// the lifecycle board comes in two looks: the rendered 3D infinity (default) and the original 2D art; the visitor's pick is remembered
+let MODE = (() => { try { return localStorage.getItem('lcmode') === '2d' ? '2d' : '3d'; } catch { return '3d'; } })();
+let LIFE = MODE === '3d' ? LIFE3 : LIFE2;
 
 
 export function mount(sig) {
@@ -9,23 +13,31 @@ stats.visit();
 /* ---------- intro: tap "Enter" (unlocks sound) → waving character → socials drop in ---------- */
 const intro = document.getElementById('intro'), soc = document.getElementById('soc');
 const pills = [...soc.querySelectorAll('.sp')];
-/* the lifecycle infinity assembles itself from its 8 stage pieces (+ the DEV / OPS hubs), timed with the socials */
-function assemble() {
-  const board = document.getElementById('board'); if (!board || board.dataset.asm) return; board.dataset.asm = 1;
+/* the lifecycle infinity assembles itself (rendered 3D, transparent video), timed with the socials; each board style has its own render.
+   rect = where the board image sits inside the render canvas (canvas px) */
+const ASM = {
+  '3d': { v: '/media/inf/inf_assemble.webm?v=1', snd: '/media/inf/inf_assemble', canvas: [1968, 832], rect: [223, 93, 1531, 587] },
+  '2d': { v: '/media/inf/inf2d_assemble.webm?v=1', snd: '/media/inf/inf2d_assemble', canvas: [1960, 1056], rect: [280, 151, 1400, 754] },
+};
+let asmRun = null;
+function assemble(again) {
+  const board = document.getElementById('board'); if (!board || (board.dataset.asm && !again)) return; board.dataset.asm = 1;
+  if (asmRun) asmRun();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return void setTimeout(() => setLift(stage), 0);
-  const lc = board.querySelector('.lc');
-  // real 3D render (VP9 with alpha) where the browser can show transparent video; Safari keeps the piece animation
+  const lc = board.querySelector('.lc'), A = ASM[MODE];
   const v3 = document.createElement('video');
-  if (v3.canPlayType('video/webm; codecs="vp09.00.10.08"') && !/^((?!chrome|android).)*safari/i.test(navigator.userAgent)) {
-    Object.assign(v3, { muted: true, playsInline: true, preload: 'auto', src: '/media/inf/inf_assemble.webm?v=1' }); v3.className = 'asmv';
-    const [CW, CH] = LIFE.canvas, [OX, OY] = LIFE.crop;
-    const fit = () => { Object.assign(v3.style, { left: -OX / LIFE.w * 100 + '%', top: -OY / LIFE.h * 100 + '%', width: CW / LIFE.w * 100 + '%', height: CH / LIFE.h * 100 + '%' }); };
-    fit(); board.appendChild(v3); board.classList.add('assembling');
-    let done = false; const fin = () => { if (done) return; done = true; board.classList.remove('assembling'); setTimeout(() => setLift(stage), 120); v3.classList.add('out'); setTimeout(() => v3.remove(), 400); };
+  if (A && v3.canPlayType('video/webm; codecs="vp09.00.10.08"') && !/^((?!chrome|android).)*safari/i.test(navigator.userAgent)) {
+    Object.assign(v3, { muted: true, playsInline: true, preload: 'auto', src: A.v }); v3.className = 'asmv';
+    const [CW, CH] = A.canvas, [OX, OY, RW, RH] = A.rect;
+    Object.assign(v3.style, { left: -OX / RW * 100 + '%', top: -OY / RH * 100 + '%', width: CW / RW * 100 + '%', height: CH / RH * 100 + '%' });
+    board.appendChild(v3); board.classList.add('assembling');
+    let done = false, stopSnd = () => {};
+    const fin = () => { if (done) return; done = true; asmRun = null; board.classList.remove('assembling'); setTimeout(() => setLift(stage), 120); v3.classList.add('out'); setTimeout(() => v3.remove(), 400); };
+    asmRun = () => { stopSnd(); done = true; board.classList.remove('assembling'); v3.remove(); asmRun = null; };
     v3.addEventListener('ended', fin); v3.addEventListener('error', fin);
     // sound designed on the render's own timing (piece landings + hub tones); started with the first video frame
-    const sndUrl = '/media/inf/inf_assemble.' + (new Audio().canPlayType('audio/ogg; codecs=vorbis') ? 'ogg' : 'mp3') + '?v=1'; sfx.preload(sndUrl);
-    v3.addEventListener('playing', () => sfx.file(sndUrl, 0.9), { once: true });
+    const sndUrl = A.snd + '.' + (new Audio().canPlayType('audio/ogg; codecs=vorbis') ? 'ogg' : 'mp3') + '?v=1'; sfx.preload(sndUrl);
+    v3.addEventListener('playing', () => { stopSnd = sfx.file(sndUrl, 0.9); }, { once: true });
     v3.play().catch(fin); setTimeout(() => { if (!done && v3.currentTime === 0) fin(); }, 2500); setTimeout(fin, 6000);
     return;
   }
@@ -72,8 +84,8 @@ const MSG = [
   { en: 'Monitor — watching it live', ar: 'Monitor — بنراقبه لايف' },
 ];
 const OK = ['', '', '', '12/12 passed', 'v1.0', 'live', '99.9% up', 'all green'];
-const IW = LIFE.w, IH = LIFE.h, pts = LIFE.pts, N = pts.length;
-const START = Math.round(LIFE.stages[1] * 0.78);                 // start on the "Plan" label, clear of the crossing
+let IW = LIFE.w, IH = LIFE.h, pts = LIFE.pts, N = pts.length;
+let START = Math.round(LIFE.stages[1] * 0.78);                 // start on the "Plan" label, clear of the crossing
 const stageOf = j => { let s = 0; for (let i = 0; i < 8; i++) if (j >= LIFE.stages[i]) s = i; return s; };
 const pathD = (a, b) => { let d = ''; for (let j = a; j <= b; j++) { const p = pts[j % N]; d += (j === a ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1); } return d; };
 
@@ -98,12 +110,27 @@ function place() {
 }
 // the active stage's piece lifts off the board: a pre-rendered still per stage, cross-faded over the base board
 const lifts = [...Array(8).keys()].map(i => { const im = new Image(); im.src = `/media/inf/inf_lift_${i}.webp?v=1`; return im.src; });
-let liftOn = -1;
+let liftOn = -1, liftTok = 0;
+const liftEls = [0, 1].map(() => { const im = document.createElement('img'); im.className = 'lift'; im.alt = ''; im.draggable = false; return im; });
 function setLift(s) {
+  if (MODE !== '3d') { liftEls.forEach(e => e.classList.remove('on')); board.classList.remove('lifted'); liftOn = -1; return; }
   if (s === liftOn || board.classList.contains('assembling') || !board.dataset.asm) return; liftOn = s;
-  const old = board.querySelector('.lift.on'), im = document.createElement('img'); im.className = 'lift'; im.alt = ''; im.src = lifts[s];
-  board.querySelector('.lc').after(im); const go = () => requestAnimationFrame(() => { im.classList.add('on'); if (old) { old.classList.remove('on'); setTimeout(() => old.remove(), 260); } });
-  im.decode ? im.decode().then(go, go) : go();
+  if (!liftEls[0].isConnected) board.querySelector('.lc').after(...liftEls);
+  const tok = ++liftTok, front = liftEls.find(e => e.classList.contains('on')), back = liftEls.find(e => e !== front);
+  back.src = lifts[s];
+  const go = () => { if (tok !== liftTok) return; if (front) front.after(back); back.classList.add('on'); board.classList.add('lifted'); if (front) setTimeout(() => { if (tok === liftTok) front.classList.remove('on'); }, 230); };
+  back.decode ? back.decode().then(go, go) : go();
+}
+function setMode(m, user) {
+  if (m === MODE && !user) return; const s0 = stage, j0 = k % N, a0 = LIFE.stages[s0], b0 = s0 < 7 ? LIFE.stages[s0 + 1] : N, f = (j0 - a0) / Math.max(1, b0 - a0);
+  MODE = m; try { localStorage.setItem('lcmode', m); } catch { } LIFE = m === '3d' ? LIFE3 : LIFE2;
+  IW = LIFE.w; IH = LIFE.h; pts = LIFE.pts; N = pts.length; START = Math.round(LIFE.stages[1] * 0.78);
+  const a = LIFE.stages[s0], b = s0 < 7 ? LIFE.stages[s0 + 1] : N; k = Math.round(a + f * (b - a)); if (s0 === 0 && k < START) k = START; maxK = k;
+  const lc = board.querySelector('.lc'); lc.src = m === '3d' ? '/media/inf/inf_board.webp?v=1' : '/img/lifecycle.webp?v=2'; lc.width = IW; lc.height = IH;
+  board.style.aspectRatio = `${IW} / ${IH}`; board.classList.toggle('m3d', m === '3d');
+  const fx = document.getElementById('fx'); fx.setAttribute('viewBox', `0 0 ${IW} ${IH}`); fx.querySelector('#trg')?.setAttribute('x2', IW);
+  document.querySelectorAll('#lcMode button').forEach(bt => bt.setAttribute('aria-pressed', bt.dataset.m === m));
+  liftOn = -1; setLift(stage); place();
 }
 function setStage(s, fx) {
   const prev = stage; stage = s; setLift(s);
@@ -236,7 +263,8 @@ prod.addEventListener('keydown', e => {
   if (!step) return; e.preventDefault(); k = Math.max(START, k + step); maxK = Math.max(maxK, k); place();
 });
 document.addEventListener('langchange', () => { stageTxt.textContent = `STAGE ${stage + 1}/8 · ${NAMES[stage]}`; txStage = -1; txShow(stage); }, { signal: sig });
-setStage(0, false); place();
+setStage(0, false); setMode(MODE, true);
+document.querySelectorAll('#lcMode button').forEach(bt => bt.addEventListener('click', () => { if (bt.dataset.m !== MODE) { sfx.toggle?.(bt.dataset.m === '3d'); setMode(bt.dataset.m); if (board.dataset.asm) assemble(true); } }));
 
 /* ---------- live numbers under the game ---------- */
 (async () => {

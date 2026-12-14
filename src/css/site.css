@@ -117,7 +117,7 @@ html[dir=rtl] .btn .arr{transform:scaleX(-1)}
 .ul{position:relative;white-space:nowrap}
 .ul svg{position:absolute;inset-inline-start:-2%;bottom:-.18em;width:104%;height:.38em;overflow:visible}
 .lead{font-size:clamp(17px,1.6vw,20px);line-height:1.5;color:var(--muted);max-width:620px;margin-top:16px}
-.game{margin-top:24px;max-width:760px;border-radius:26px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-lg);position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+.game{margin-top:24px;max-width:760px;border-radius:26px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-lg);position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-y pinch-zoom}
 .game .bar{display:flex;align-items:center;gap:12px;padding:16px 20px 0;flex-wrap:wrap}
 .steps{display:flex;gap:5px;margin-inline-start:auto}
 .steps i{display:block;width:26px;height:7px;border-radius:4px;background:var(--line);transition:background .3s}
@@ -523,7 +523,7 @@ html[lang=ar] .drawer .dgrp{font-family:Plex;font-size:15px}
 html[lang=ar] .rh h2,html[lang=ar] .key h4{font-family:Plex!important}
 [data-theme=dark] .sp img[src*="/x."]{filter:none}
 /* stage name under the moving product, so each 3D object reads as Plan / Code / Build ... */
-.plab{position:absolute;left:50%;top:100%;transform:translate(-50%,-30%);padding:4px 10px;border-radius:8px;background:var(--slate);color:var(--on-slate);font-size:clamp(10px,1.1vw,13px);font-weight:700;letter-spacing:.06em;white-space:nowrap;pointer-events:none}
+.plab{position:absolute;left:50%;top:100%;transform:translate(-50%,-30%);padding:2px 6px;border-radius:0;background:none;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 6px rgba(0,0,0,.55);font-size:clamp(10px,1.1vw,13px);font-weight:700;letter-spacing:.06em;white-space:nowrap;pointer-events:none}
 /* stage terminal under the lifecycle */
 .tx{margin:0 18px 18px;background:#1F2427;border-radius:6px;padding:16px 18px;font-family:JBM,monospace;font-size:13.5px;line-height:1.7;color:#D9D6CF;min-height:300px;text-align:left}
 [data-theme=dark] .tx{border:1px solid #384147}
@@ -695,3 +695,13 @@ html[dir=rtl] .sp::before{clip-path:inset(0 0 0 100%)}
 .board .lift{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .22s ease}
 .board .lift.on{opacity:1}
 .board.assembling .lift{opacity:0;transition:none}
+
+/* lifecycle board: 2D / 3D switch, transparent labels */
+.lcmode{display:inline-flex;position:relative;padding:3px;border-radius:999px;background:var(--surface2,rgba(127,127,127,.14));border:1px solid var(--line);margin-inline-end:12px;vertical-align:middle}
+.lcmode button{appearance:none;border:0;background:none;color:var(--muted);font:inherit;font-size:12px;font-weight:700;letter-spacing:.06em;padding:4px 11px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+.lcmode button[aria-pressed=true]{background:#1FA39A;color:#fff}
+.board.m3d.lifted .lc{opacity:0}
+.toast{background:none!important;color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.6);box-shadow:none!important}
+.board.m3d svg.fx #trailGlow{opacity:.45}
+.board.m3d svg.fx #trailDots{stroke-width:6}
+.board:not(.m3d) .plab{display:none}
