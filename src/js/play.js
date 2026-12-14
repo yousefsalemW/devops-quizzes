@@ -118,9 +118,21 @@ function renderCity(C) {
     city.classList.add('focus'); city.querySelectorAll('.cpin,.cplate').forEach(e => e.classList.toggle('on', +e.dataset.i === i));
     const w = document.getElementById('ccw'); if (w) w.onclick = e => { e.preventDefault(); watch(at); };
   };
-  const hide = () => { hideT = setTimeout(() => { card.hidden = true; city.classList.remove('focus'); }, 900); };
-  city.querySelectorAll('.cpin,.cplate').forEach(n => { n.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse') return; sfx.hoverPitch(+n.dataset.i); show(+n.dataset.i); }); n.addEventListener('pointerleave', hide); n.addEventListener('focus', () => show(+n.dataset.i)); });
-  card.addEventListener('pointerenter', () => clearTimeout(hideT)); card.addEventListener('pointerleave', hide);
+  // the card is sticky: it stays while the pointer travels to it, switches only after resting ~300 ms on
+  // another level, freezes while the pointer is on it, and closes on empty-map click, Esc or leaving the map
+  let cur = -1, onCard = false, dwellT;
+  const close = () => { clearTimeout(dwellT); card.hidden = true; cur = -1; city.classList.remove('focus'); };
+  const open = i => { if (i === cur) return; cur = i; show(i); };
+  city.querySelectorAll('.cpin,.cplate').forEach(n => {
+    n.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse') return; clearTimeout(hideT); clearTimeout(dwellT); const i = +n.dataset.i;
+      if (cur < 0) { sfx.hoverPitch(i); open(i); } else if (!onCard && i !== cur) dwellT = setTimeout(() => { sfx.hoverPitch(i); open(i); }, 300); });
+    n.addEventListener('pointerleave', () => clearTimeout(dwellT));
+    n.addEventListener('focus', () => open(+n.dataset.i)); });
+  card.addEventListener('pointerenter', () => { onCard = true; clearTimeout(dwellT); clearTimeout(hideT); }); card.addEventListener('pointerleave', () => { onCard = false; });
+  city.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideT = setTimeout(close, 700); });
+  city.addEventListener('pointerenter', () => clearTimeout(hideT));
+  city.addEventListener('click', e => { if (!e.target.closest('.ccard,.cpin,.cplate')) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !card.hidden) close(); });
   if (mob) { const sc = document.getElementById('cscroll'), tgt = city.querySelector('.cpin.next') || city.querySelector('.cpin');
     const go = () => { if (tgt) { const x = tgt.offsetLeft - sc.clientWidth / 2; sc.scrollLeft = document.dir === 'rtl' ? -(city.clientWidth - sc.clientWidth - x) : x; } else sc.scrollLeft = (city.clientWidth - sc.clientWidth) / 2; };
     still.complete ? go() : still.addEventListener('load', go, { once: true }); requestAnimationFrame(go); }
