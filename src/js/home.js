@@ -129,7 +129,7 @@ function setMode(m, user) {
   const lc = board.querySelector('.lc'); lc.src = m === '3d' ? '/media/inf/inf_board.webp?v=1' : '/img/lifecycle.webp?v=2'; lc.width = IW; lc.height = IH;
   board.style.aspectRatio = `${IW} / ${IH}`; board.classList.toggle('m3d', m === '3d');
   const fx = document.getElementById('fx'); fx.setAttribute('viewBox', `0 0 ${IW} ${IH}`); fx.querySelector('#trg')?.setAttribute('x2', IW);
-  document.querySelectorAll('#lcMode button').forEach(bt => bt.setAttribute('aria-pressed', bt.dataset.m === m));
+  const sw = document.getElementById('lcMode'); if (sw) { sw.setAttribute('aria-checked', m === '3d'); sw.setAttribute('aria-label', m === '3d' ? '3D board' : '2D board'); }
   liftOn = -1; setLift(stage); place();
 }
 function setStage(s, fx) {
@@ -264,7 +264,7 @@ prod.addEventListener('keydown', e => {
 });
 document.addEventListener('langchange', () => { stageTxt.textContent = `STAGE ${stage + 1}/8 · ${NAMES[stage]}`; txStage = -1; txShow(stage); }, { signal: sig });
 setStage(0, false); setMode(MODE, true);
-document.querySelectorAll('#lcMode button').forEach(bt => bt.addEventListener('click', () => { if (bt.dataset.m !== MODE) { sfx.toggle?.(bt.dataset.m === '3d'); setMode(bt.dataset.m); if (board.dataset.asm) assemble(true); } }));
+document.getElementById('lcMode')?.addEventListener('click', () => { const m = MODE === '3d' ? '2d' : '3d'; sfx.toggle?.(m === '3d'); setMode(m); if (board.dataset.asm) assemble(true); });
 
 /* ---------- live numbers under the game ---------- */
 (async () => {
