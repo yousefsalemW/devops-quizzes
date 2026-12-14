@@ -83,6 +83,17 @@ function renderCity(C) {
     vid.poster = `${C.dir}poster${th()}.webp`;
     vid.innerHTML = small ? `<source src="${C.dir}flythrough_720p${th()}.mp4" type="video/mp4">`
       : `<source src="${C.dir}flythrough_1080p${th()}.mp4" type="video/mp4">`;
+    // sound synced to the camera: air bed, descent, a whoosh into each station + soft stop, rise, landing
+    const bt = C.mk.beats; let stopBed = () => {}, prev = -1, raf = 0;
+    if (bt) {
+      const ev = [[bt.descent[0], () => sfx.flyDescend(bt.descent[1] - bt.descent[0])]];
+      bt.levels.forEach(([a], i) => { ev.push([Math.max(0, a - 0.3), () => sfx.flyPass(i)], [a, () => sfx.flyStop()]); });
+      ev.push([bt.rise[0], () => sfx.flyRise(bt.rise[1] - bt.rise[0])], [bt.rise[1] - 0.05, () => sfx.flyLand()]);
+      const tick = () => { const t = vid.currentTime; if (t < prev) prev = t - 0.001; ev.forEach(([at, fn]) => { if (at > prev && at <= t) fn(); }); prev = t; if (!ended) raf = requestAnimationFrame(tick); };
+      vid.addEventListener('playing', () => { if (prev < 0) { prev = 0; stopBed = sfx.flyBed(vid.duration || bt.rise[1]); ev.filter(e => e[0] <= 0.02).forEach(e => e[1]()); raf = requestAnimationFrame(tick); } }, { once: true });
+    }
+    const endSnd = () => { cancelAnimationFrame(raf); stopBed(); };
+    vid.addEventListener('ended', endSnd); document.getElementById('cskip').addEventListener('click', endSnd); sig.addEventListener?.('abort', endSnd);
     vid.addEventListener('ended', end); vid.addEventListener('error', end, true);
     document.getElementById('cskip').onclick = end;
     vid.play().catch(end);

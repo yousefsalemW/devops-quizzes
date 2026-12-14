@@ -82,5 +82,17 @@ export const sfx = {
   pick() { if (!ok()) return; tone({ f: 700, f2: 950, type: 'triangle', dur: 0.06, vol: 0.12, wet: false }); },
   swipe() { if (!ok()) return; noise({ dur: 0.25, vol: 0.1, from: 1500, to: 400, q: 1 }); },
   combo(n) { if (!ok()) return; [0, 7, 12].forEach((s, i) => tone({ f: N(s + 12 + n), type: 'triangle', dur: 0.1, vol: 0.08, t: i * 0.05 })); },
+  // map fly-through: air bed + whoosh-bys at each station + soft landing thump (noise + low sine only: no whistle, no metallic ring)
+  flyBed(dur) { if (!ok()) return () => {}; const now = ctx.currentTime, len = Math.ceil(ctx.sampleRate * 2), b = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let last = 0; for (let i = 0; i < len; i++) { last = last * 0.97 + (Math.random() * 2 - 1) * 0.03; d[i] = last * 6; } }
+    const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 700; fl.Q.value = 0.5;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.07, now + 0.6); g.gain.setValueAtTime(0.07, now + Math.max(0.7, dur - 0.9)); g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    s.connect(fl).connect(g).connect(out(false)); s.start(now); s.stop(now + dur + 0.1);
+    return () => { try { const t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0.0001, t, 0.08); s.stop(t + 0.4); } catch { } }; },
+  flyDescend(dur = 1) { if (!ok()) return; noise({ dur, vol: 0.16, from: 2400, to: 380, q: 0.7, type: 'lowpass' }); },
+  flyPass(i = 0) { if (!ok()) return; noise({ dur: 0.55, vol: 0.13, from: 350 + (i % 3) * 60, to: 2600, q: 0.9 }); noise({ t: 0.22, dur: 0.4, vol: 0.06, from: 1800, to: 500, q: 0.9 }); },
+  flyStop() { if (!ok()) return; tone({ f: 120, f2: 72, type: 'sine', dur: 0.22, vol: 0.13, attack: 0.008, wet: false }); noise({ dur: 0.12, vol: 0.04, from: 900, to: 300, q: 1.2, type: 'lowpass' }); },
+  flyRise(dur = 1.5) { if (!ok()) return; noise({ dur, vol: 0.17, from: 260, to: 3200, q: 0.6, type: 'lowpass' }); },
+  flyLand() { if (!ok()) return; tone({ f: 95, f2: 55, type: 'sine', dur: 0.45, vol: 0.16, attack: 0.01 }); noise({ dur: 0.5, vol: 0.06, from: 1200, to: 200, q: 0.6, type: 'lowpass' }); },
   levelDone(stars) { if (!ok()) return; const seq = stars === 3 ? [0, 4, 7, 12, 16, 19, 24] : stars === 2 ? [0, 4, 7, 12] : [0, 3, 7]; seq.forEach((s, i) => bell(N(s + 12), 0.11 * i, 0.13, 1.1)); },
 };
