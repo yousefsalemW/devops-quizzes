@@ -21,7 +21,7 @@ export default {
   },
   chapters: [
     {
-      t: '0:00', s: 0, img: '/img/cka_1.webp',
+      t: '0:00', s: 0, img: '/img/cka_5.webp',
       label: { en: 'the certification', ar: 'الشهادة' },
       title: { en: 'Kubernetes and the CKA series', ar: 'Kubernetes وسلسلة CKA' },
       points: {
@@ -50,7 +50,7 @@ export default {
       extra: { type: 'quote', en: '“You need to understand how the technology works.”', ar: '«لازم تبقى فاهم التكنولوجيا بتشتغل إزاي.»' },
     },
     {
-      t: '0:27', s: 27, img: '/img/cka_33.webp',
+      t: '0:27', s: 27, img: '/img/cka_27.webp',
       label: { en: 'the docs', ar: 'الـ docs' },
       title: { en: 'The official docs are allowed', ar: 'الـ documentation الرسمية مسموحة' },
       points: {
