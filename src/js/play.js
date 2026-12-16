@@ -46,7 +46,7 @@ const ytAt = s => video.youtube.includes('@') ? video.youtube : `${video.youtube
 
 /* ---------------- level map: a 3D board game map, every level open ---------------- */
 /* ---------------- city map (rendered 3D district + fly-through intro), per video ---------------- */
-const CITY = { whydevops: { dir: '/media/city/', mk: CITYMK.whydevops }, mindset: { dir: '/media/city/mindset/', mk: CITYMK.mindset }, winwin: { dir: '/media/city/winwin/', mk: CITYMK.winwin } };
+const CITY = { whydevops: { dir: '/media/city/', mk: CITYMK.whydevops }, mindset: { dir: '/media/city/mindset/', mk: CITYMK.mindset }, winwin: { dir: '/media/city/winwin/', mk: CITYMK.winwin }, cka: { dir: '/media/city/cka/', mk: CITYMK.cka } };
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let cityPlayed = false;
 const pad2 = n => String(n).padStart(2, '0');

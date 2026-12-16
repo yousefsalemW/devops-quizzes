@@ -70,13 +70,10 @@ export default {
   // ---------- QUIZ ----------
   levels: [
     {
-      id: 'k1', title: { en: 'The certification', ar: 'الشهادة' }, ask: 4,
+      id: 'k1', title: { en: 'The certification', ar: 'الشهادة' }, ask: 3,
       pool: [
         { type: 'fill', t: 4, q: { en: 'CKA stands for Certified Kubernetes ___.', ar: 'CKA اختصار Certified Kubernetes ___.' },
           options: { en: ['Administrator', 'Architect', 'Analyst', 'Assistant'], ar: ['Administrator', 'Architect', 'Analyst', 'Assistant'] }, answer: 0 },
-        { type: 'choice', t: 0, q: { en: 'What is the CKA series about?', ar: 'سلسلة CKA عن إيه؟' },
-          options: { en: ['Preparing for the Certified Kubernetes Administrator exam', 'Learning to design logos', 'Building mobile apps', 'Writing SQL reports'], ar: ['التحضير لامتحان Certified Kubernetes Administrator', 'تعلّم تصميم اللوجوهات', 'بناء تطبيقات موبايل', 'كتابة تقارير SQL'] }, answer: 0 },
-        { type: 'tf', t: 0, q: { en: 'Kubernetes is one of the most important technologies today.', ar: 'Kubernetes من أهم التكنولوجيا النهارده.' }, answer: true },
         { type: 'choice', t: 0, q: { en: 'What does Kubernetes mainly do?', ar: 'Kubernetes بيعمل إيه أساسًا؟' },
           options: { en: ['Runs and manages containers across many machines', 'Edits videos', 'Sends marketing emails', 'Designs databases by hand'], ar: ['بيشغّل ويدير الـ containers على أجهزة كتير', 'بيعمل مونتاج فيديو', 'بيبعت إيميلات تسويق', 'بيصمم داتابيز بالإيد'] }, answer: 0 },
         { type: 'connect', t: 4, q: { en: 'Connect each short name to its meaning.', ar: 'وصّل كل اختصار بمعناه.' },
@@ -85,42 +82,28 @@ export default {
       ],
     },
     {
-      id: 'k2', title: { en: 'The exam', ar: 'الامتحان' }, ask: 4,
+      id: 'k2', title: { en: 'The exam', ar: 'الامتحان' }, ask: 3,
       pool: [
         { type: 'tf', t: 12, q: { en: 'The CKA exam is online, and you can book it any time.', ar: 'امتحان CKA أونلاين، وتقدر تقدّم عليه في أي وقت.' }, answer: true },
         { type: 'tf', t: 14, q: { en: 'Nobody watches you during the exam.', ar: 'محدش بيراقبك وقت الامتحان.' }, answer: false },
         { type: 'fill', t: 9, q: { en: 'If you don’t pass, you get a free second attempt within ___ months.', ar: 'لو ما نجحتش، ليك محاولة تانية مجانية في خلال ___ شهر.' },
           options: { en: ['12', '3', '6', '24'], ar: ['12', '3', '6', '24'] }, answer: 0 },
-        { type: 'choice', t: 9, q: { en: 'You failed your first try. What now?', ar: 'ما نجحتش في أول مرة. تعمل إيه؟' },
-          options: { en: ['Use the free second attempt within 12 months', 'You can never take it again', 'Wait 5 years', 'Pass automatically next time'], ar: ['تستخدم المحاولة التانية المجانية في خلال 12 شهر', 'مش هتقدر تمتحن تاني خالص', 'تستنى 5 سنين', 'تنجح أوتوماتيك المرة الجاية'] }, answer: 0 },
-        { type: 'sort', t: 12, q: { en: 'True about the CKA exam, or not?', ar: 'صح عن امتحان CKA ولا لأ؟' },
-          buckets: { en: ['True', 'Not true'], ar: ['صح', 'مش صح'] },
-          items: [{ en: 'It is online', ar: 'أونلاين', b: 0 }, { en: 'It is proctored', ar: 'مُراقَب', b: 0 }, { en: 'Only on one fixed date a year', ar: 'في يوم واحد ثابت في السنة بس', b: 1 }, { en: 'No second attempt at all', ar: 'مافيش محاولة تانية خالص', b: 1 }] },
       ],
     },
     {
-      id: 'k3', title: { en: 'Hands-on', ar: 'عملي' }, ask: 4,
+      id: 'k3', title: { en: 'Hands-on', ar: 'عملي' }, ask: 3,
       pool: [
         { type: 'tf', t: 16, q: { en: 'The CKA exam is multiple choice.', ar: 'امتحان CKA اختيار من متعدد.' }, answer: false },
         { type: 'choice', t: 18, q: { en: 'What does the CKA exam test?', ar: 'امتحان CKA بيختبر إيه؟' },
           options: { en: ['Hands-on skills in using Kubernetes', 'How fast you type', 'Memorised definitions only', 'Your English grammar'], ar: ['الـ hands-on skills في استخدام Kubernetes', 'سرعتك في الكتابة', 'تعريفات محفوظة بس', 'قواعد اللغة الإنجليزي'] }, answer: 0 },
-        { type: 'fill', t: 21, q: { en: 'You need to understand how Kubernetes ___ and what it does.', ar: 'لازم تبقى فاهم Kubernetes بيـ___ إزاي وبيعمل إيه.' },
-          options: { en: ['works', 'looks', 'sells', 'sounds'], ar: ['شتغل', 'تباع', 'تشاف', 'تسمع'] }, answer: 0 },
         { type: 'choice', t: 18, q: { en: 'Best way to prepare for a hands-on exam?', ar: 'أحسن طريقة تذاكر بيها لامتحان hands-on؟' },
           options: { en: ['Practise real tasks on a cluster', 'Only read slides', 'Memorise answer letters', 'Watch videos at 3x and skip practice'], ar: ['تتمرن على مهام حقيقية على cluster', 'تقرا slides بس', 'تحفظ حروف الإجابات', 'تتفرج على فيديوهات بسرعة 3x من غير تمرين'] }, answer: 0 },
-        { type: 'sort', t: 18, q: { en: 'Does it help you for a hands-on exam?', ar: 'تفيدك في امتحان hands-on ولا لأ؟' },
-          buckets: { en: ['Helps', 'Doesn’t help'], ar: ['بتفيد', 'مش بتفيد'] },
-          items: [{ en: 'Practising with kubectl', ar: 'تتمرن على kubectl', b: 0 }, { en: 'Understanding how it works', ar: 'تفهم بيشتغل إزاي', b: 0 }, { en: 'Memorising A/B/C answers', ar: 'تحفظ إجابات A/B/C', b: 1 }, { en: 'Skipping practice', ar: 'تسيب التمرين', b: 1 }] },
       ],
     },
     {
-      id: 'k4', title: { en: 'The docs', ar: 'الـ docs' }, ask: 4,
+      id: 'k4', title: { en: 'The docs', ar: 'الـ docs' }, ask: 3,
       pool: [
         { type: 'tf', t: 28, q: { en: 'You can use the official Kubernetes documentation during the exam.', ar: 'تقدر ترجع لـ documentation Kubernetes الرسمية وقت الامتحان.' }, answer: true },
-        { type: 'choice', t: 31, q: { en: 'What will the series teach you about the docs?', ar: 'السلسلة هتعلمك إيه عن الـ docs؟' },
-          options: { en: ['How to find exactly the information you need', 'How to avoid the docs', 'How to translate the docs', 'How to print the docs'], ar: ['إزاي توصل للمعلومة اللي محتاجها بالظبط', 'إزاي تتجنب الـ docs', 'إزاي تترجم الـ docs', 'إزاي تطبع الـ docs'] }, answer: 0 },
-        { type: 'fill', t: 28, q: { en: 'During the exam you can use the official Kubernetes ___.', ar: 'وقت الامتحان تقدر تستخدم الـ ___ الرسمية بتاعة Kubernetes.' },
-          options: { en: ['documentation', 'chat group', 'search engine', 'video course'], ar: ['documentation', 'شات جروب', 'محرك بحث', 'كورس فيديو'] }, answer: 0 },
         { type: 'order', t: 31, q: { en: 'Order a smart way to use the docs in the exam.', ar: 'رتّب طريقة ذكية تستخدم بيها الـ docs في الامتحان.' },
           items: { en: ['Read the task', 'Search the docs for the right page', 'Copy the example YAML', 'Edit it and apply it'], ar: ['تقرا المطلوب', 'تدوّر في الـ docs على الصفحة الصح', 'تنسخ مثال الـ YAML', 'تعدّله وتعمله apply'] } },
         { type: 'choice', t: 34, q: { en: 'Why practise searching the docs before the exam?', ar: 'ليه تتمرن على البحث في الـ docs قبل الامتحان؟' },
