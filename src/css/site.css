@@ -797,7 +797,7 @@ html[dir=rtl] .jrprog i::after{inset:0 0 0 auto}
 .jrpages figure{margin:0}
 .jrpages img{width:100%;height:auto;display:block;border-radius:8px;background:#fff;box-shadow:var(--shadow-lg)}
 .jrpages figcaption{font-size:11.5px;color:var(--faint);text-align:center;margin-top:8px}
-.jrmore{position:relative;margin-top:-260px;padding-top:270px;text-align:center;background:linear-gradient(to bottom,transparent,var(--bg2) 62%);pointer-events:none}
+.jrmore{position:relative;margin-top:-180px;height:180px;background:linear-gradient(to bottom,transparent,var(--bg2) 92%);pointer-events:none}
 .jrmore.short{margin-top:0;padding-top:0}
 .jrglass{pointer-events:auto;display:inline-flex;align-items:center;gap:12px;padding:15px 24px;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--gold-fill) 70%,transparent);background:color-mix(in srgb,var(--gold-fill) 14%,transparent);color:var(--text);font-family:Brico;font-weight:700;font-size:18px;transition:background .2s,transform .15s}
 .jrglass:hover{background:color-mix(in srgb,var(--gold-fill) 26%,transparent);transform:translateY(-1px)}
@@ -812,7 +812,7 @@ html[dir=rtl] .jrpn span.mono{direction:rtl}
 @media (max-width:1100px){.jrtabs{grid-template-columns:repeat(2,1fr)}.jrgrid{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:640px){
   .jrgrid{grid-template-columns:1fr}.jrtabs{gap:10px}.jrth{height:86px}.jrcard{padding:10px 10px 14px}.jrcard h3{font-size:17px}.jri{top:16px;inset-inline-end:16px;width:32px;height:32px}
-  .jrpages{grid-template-columns:1fr}.jrmore{margin-top:-200px;padding-top:210px}.jrpn{grid-template-columns:1fr}.jrpg{display:none}.jrline{gap:10px;padding-inline-start:8px}
+  .jrpages{grid-template-columns:1fr}.jrpn{grid-template-columns:1fr}.jrpg{display:none}.jrline{gap:10px;padding-inline-start:8px}
   .jrsh .jrdl,.jrhead .jrdl{margin-inline-start:0;width:100%;justify-content:center;font-size:15px!important;padding:11px 12px!important;white-space:normal}.jrsub2,.jrlist{padding:12px}.jrview{padding:12px}
 }
 @media (prefers-reduced-motion:reduce){.jrlive i{animation:none}.jrview{animation:none}}

@@ -154,7 +154,7 @@ export function mountJourney(sig) {
     const l = c.lectures[i], p = c.lectures[i - 1], n = c.lectures[i + 1];
     return `<div class="jrview"><div class="jrvbar"><span class="mono jrmeta">${t$(S.pages(l.pages))} · PDF ${mb(l.size)}</span><a class="btn sm" href="${l.pdf}" rel="noopener" data-dl>${DL} ${t$(S.dlPdf)}</a></div>
       <div class="jrpages${l.prev.length === 1 ? ' one' : ''}">${l.prev.map((src, k) => `<figure><img src="${src}" alt="${esc(l.title)} · ${t$(S.page(k + 1))}" loading="lazy" width="900" height="1273"><figcaption class="mono">${t$(S.page(k + 1))}</figcaption></figure>`).join('')}</div>
-      ${l.pages > l.prev.length ? `<div class="jrmore"><a class="jrglass" href="${l.pdf}" rel="noopener" data-dl>${DL}<span>${t$(S.dlFull)}</span><small class="mono">${t$(S.more(l.pages - l.prev.length))}</small></a></div>` : `<div class="jrmore short"></div>`}
+      ${l.pages > l.prev.length ? `<div class="jrmore"></div>` : ''}
       <div class="jrpn">${p ? `<button type="button" data-l="${i - 1}"><span class="mono">← ${t$(S.prev)}</span><b>${esc(p.title)}</b></button>` : '<span></span>'}${n ? `<button type="button" data-l="${i + 1}" class="nx"><span class="mono">${t$(S.next)} →</span><b>${esc(n.title)}</b></button>` : '<span></span>'}</div></div>`;
   }
   let body;
