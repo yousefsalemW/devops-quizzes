@@ -2,6 +2,7 @@ import { store, tr, fmt, sfx } from './common.js';
 import { stats } from './db.js';
 import LIFE3 from '../content/lifecycle3d.json';
 import LIFE2 from '../content/lifecycle.json';
+import { mountJourney } from './journey.js';
 // the lifecycle board comes in two looks: the rendered 3D infinity (default) and the original 2D art; the visitor's pick is remembered
 let MODE = (() => { try { return localStorage.getItem('lcmode') === '2d' ? '2d' : '3d'; } catch { return '3d'; } })();
 let LIFE = MODE === '3d' ? LIFE3 : LIFE2;
@@ -9,6 +10,7 @@ let LIFE = MODE === '3d' ? LIFE3 : LIFE2;
 
 export function mount(sig) {
 stats.visit();
+mountJourney(sig);
 
 /* ---------- intro: tap "Enter" (unlocks sound) → waving character → socials drop in ---------- */
 const intro = document.getElementById('intro'), soc = document.getElementById('soc');

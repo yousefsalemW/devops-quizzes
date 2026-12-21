@@ -2,6 +2,11 @@ name: Build & deploy
 on:
   push: { branches: [main] }
   pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * *'   # daily: pick up new lecture PDFs from Yousef-Salem-Journey
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -9,12 +14,30 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Lectures from Yousef-Salem-Journey
+        run: |
+          git clone --depth 1 https://github.com/yousefsalemW/Yousef-Salem-Journey.git ../journey
+          pip install pypdfium2 pillow
+          python3 scripts/lectures/sync.py ../journey --zips
+      - name: Publish lecture downloads (GitHub release "lectures")
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+        run: |
+          gh release view lectures >/dev/null 2>&1 || gh release create lectures --title "Lecture downloads" --notes "ZIP downloads of Yousef Salem's Journey notes, rebuilt automatically from the notes repo."
+          gh release download lectures -p manifest.txt -O /tmp/old_manifest.txt 2>/dev/null || true
+          if ! cmp -s build/zips/manifest.txt /tmp/old_manifest.txt; then
+            gh release upload lectures build/zips/*.zip build/zips/manifest.txt --clobber
+          else
+            echo "lecture downloads unchanged"
+          fi
       - run: npm ci
       - run: npm run build   # Firebase web config is public and lives in .env.production
       - uses: actions/upload-artifact@v4
         with: { name: dist, path: dist }
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     steps:

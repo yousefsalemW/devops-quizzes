@@ -127,6 +127,7 @@ out('index.html', head({ title: `${SITE.name} — learn DevOps by playing`, desc
   </div>
  </aside>
 </main>
+<section class="jr" id="journey" aria-label="Yousef Salem's Journey"><div id="jrApp"><h2 class="jrh">Yousef Salem's <em>Journey</em></h2></div></section>
 ${foot}
 </body></html>`);
 

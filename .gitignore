@@ -11,3 +11,4 @@ dist
 /win-win/index.html
 .env.local
 /cka/index.html
+/build/
