@@ -1,12 +1,13 @@
 name: Build & deploy
 on:
-  push: { branches: [main] }
+  push: { branches: [main, 'preview/**'] }   # preview/* = Firebase preview channel, live untouched
   pull_request:
   workflow_dispatch:
   schedule:
     - cron: '0 3 * * *'   # daily: pick up new lecture PDFs from Yousef-Salem-Journey
 permissions:
   contents: write
+  statuses: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -49,3 +50,23 @@ jobs:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           channelId: live
+  preview:
+    if: startsWith(github.ref, 'refs/heads/preview/')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: dist }
+      - id: fb
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          channelId: ${{ github.ref_name == 'preview/ai0' && 'ai0' || 'preview' }}
+          expires: 14d
+      - name: Post the preview URL as a commit status
+        env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}', URL: '${{ steps.fb.outputs.details_url }}' }
+        run: |
+          echo "Preview: $URL" >> "$GITHUB_STEP_SUMMARY"
+          gh api repos/${{ github.repository }}/statuses/${{ github.sha }} -f state=success -f context=preview -f target_url="$URL" -f description="Firebase preview channel"
