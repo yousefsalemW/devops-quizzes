@@ -95,9 +95,13 @@ out('index.html', head({ title: `${SITE.name} — learn DevOps by playing`, desc
 </div>
 <main class="hero">
  <section>
-  <div class="tag">${L({ en: '// learn devops by doing', ar: '// اتعلّم DevOps بالتجربة' })}</div>
+  <div class="tag">${L({ en: 'Learn DevOps by doing', ar: 'اتعلّم DevOps بالتجربة' })}</div>
   <h1>${L({ en: 'Ship the product<br><em>through <span class="ul">every<svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2,8 C25,2 60,1 98,6" stroke="var(--orange)" stroke-width="3.2" fill="none" stroke-linecap="round"/></svg></span> stage.</em>', ar: 'وصّل الـ product<br><em>لكل <span class="ul">مرحلة<svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2,8 C25,2 60,1 98,6" stroke="var(--orange)" stroke-width="3.2" fill="none" stroke-linecap="round"/></svg></span>.</em>' })}</h1>
   <p class="lead">${L({ en: 'Drag the box around the DevOps lifecycle and watch your app grow at every stage — then test yourself on each video.', ar: 'اسحب الصندوق على مراحل الـ DevOps Lifecycle وشوف التطبيق بيكبر في كل مرحلة — وبعدين اختبر نفسك في كل فيديو.' })}</p>
+  <div class="cta">
+   <a class="btn" href="#journey">${L({ en: 'Read my notes', ar: 'اقرا ملاحظاتي' })} <span class="arr">↓</span></a>
+   <a class="btn ghost" href="/play/">${L({ en: 'Take a quiz', ar: 'جرّب كويز' })} <span class="arr">→</span></a>
+  </div>
   <div class="game" id="game">
    <div class="bar"><button type="button" class="lcsw" id="lcMode" role="switch" aria-checked="true" aria-label="3D board" title="2D / 3D"><span class="knob" aria-hidden="true"><svg viewBox="0 0 16 16"><path class="i3" d="M8 1.8 13.6 5v6L8 14.2 2.4 11V5Z M2.4 5 8 8.2 13.6 5 M8 8.2v6"/><path class="i2" d="M3 3h10v10H3Z"/></svg></span></button><span class="mono" style="font-size:13px;color:var(--muted)" id="stageTxt">STAGE 1/8 · PLAN</span><span class="pill-ok mono" id="okPill"></span>
     <div class="steps" id="steps">${'<i></i>'.repeat(8)}</div></div>

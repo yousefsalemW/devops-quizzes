@@ -817,3 +817,44 @@ html[dir=rtl] .jrpn span.mono{direction:rtl}
 }
 @media (prefers-reduced-motion:reduce){.jrlive i{animation:none}.jrview{animation:none}}
 .jrdl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.jrdl small{white-space:nowrap}.jrdl{max-width:100%}
+
+/* ===== AI 0% pass (26 Dec 2026): flat surfaces, one type system, aligned grid, calmer motion, contrast ===== */
+/* palette + contrast: faint text readable (WCAG AA on sand and ink), live pill on the darker teal */
+:root,[data-theme=light]{--faint:#66706A}
+[data-theme=dark]{--faint:#949FA4}
+.jrlive{background:#13857D}
+/* no glassmorphism: solid sticky bar */
+.nav{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
+/* no gradients or glows */
+.btn{box-shadow:0 1px 0 rgba(0,0,0,.14)}
+.btn:hover{box-shadow:0 3px 0 rgba(0,0,0,.14)}
+.btn.ghost,.btn.ghost:hover{box-shadow:none}
+.ptop .prog i{background:var(--gold-fill)}
+.lvn .dot{background:var(--surface)}
+.pin .coin{background:#F6EEE1}.pin.done .coin{background:#E9B44C}
+/* typography: eyebrow in the body face, monospace kept for code and the terminal only */
+.hero .tag{font-family:DMS;text-transform:none;letter-spacing:0;font-size:15px;font-weight:700}
+.jrn,.jrmeta,.jrpg,.jrnum,.jrprog,.jrdl small,.jrpn span.mono,.hint.mono,.stats-line.mono,.stats-line b{font-family:DMS,Plex,system-ui,sans-serif;letter-spacing:0;font-variant-numeric:tabular-nums}
+.jrmeta{text-transform:none;font-size:13.5px}
+.jrn{font-size:13.5px}
+/* clear next step under the headline */
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.cta .btn{font-size:17px;padding:12px 20px;border-radius:12px}
+/* one grid: journey lines up with the hero edges */
+.jr{max-width:1440px;padding-inline:clamp(16px,4vw,64px)}
+/* calmer motion: attention pulses stop after a few beats */
+.tb1.go{animation-iteration-count:4}
+.arrow3d{animation-iteration-count:6}
+.jrcard:hover,.jrch:hover{transform:none;border-color:var(--line2)}
+/* mobile: shorter path to the content */
+@media (max-width:640px){
+  .side .me{height:min(360px,46vh)}
+  .soc{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+  .soc .sp{min-width:0}
+  .soc .sp .rl{overflow:hidden;text-overflow:ellipsis;min-width:0}.soc .sp .go{display:none}
+  .jrgrid{grid-template-columns:1fr 1fr;gap:10px}
+  .jrch{flex-direction:column;align-items:flex-start;gap:8px;padding:10px}
+  .jrch img{width:100%;height:72px}
+  .jrch .jri{position:absolute;top:14px;inset-inline-end:14px}
+  .cta .btn{flex:1;justify-content:center}
+}
